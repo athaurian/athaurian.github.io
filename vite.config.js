@@ -100,6 +100,29 @@ ${urls}
 `
 }
 
+// Vite drops unknown attributes from the generated entry script, so restore the
+// render block after bundling. This stops the view-transition snapshot from
+// being captured before Svelte mounts the avatar.
+function renderBlockingApp() {
+  return {
+    name: 'render-blocking-app',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, ctx) {
+        const entry = Object.values(ctx.bundle ?? {}).find(
+          (item) => item.type === 'chunk' && item.isEntry,
+        )
+        if (!entry) return html
+
+        const escaped = entry.fileName.replaceAll('.', '\\.')
+        const pattern = new RegExp(`(<script\\b[^>]*src="/${escaped}"[^>]*>)`)
+        return html.replace(pattern, (tag) => tag.replace('<script ', '<script blocking="render" '))
+      },
+    },
+  }
+}
+
 // GitHub Pages serves static files, so emit a copy of the shell for each route.
 function staticPages() {
   return {
@@ -164,5 +187,5 @@ function staticPages() {
 
 export default defineConfig({
   define: { __BUILD_DATE__: JSON.stringify(buildDate) },
-  plugins: [buildDateDefine(), svelte(), staticPages()],
+  plugins: [buildDateDefine(), svelte(), renderBlockingApp(), staticPages()],
 })
