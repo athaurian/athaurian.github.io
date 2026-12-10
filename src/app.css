@@ -1,10 +1,7 @@
-/* Keep the inline palette in index.html in sync with these tokens. */
 :root {
-  color-scheme: light;
   --font-serif: 'Merriweather', Georgia, serif;
   --font-family: var(--font-serif);
   --font-ui: 'Geist', system-ui, sans-serif;
-  --font-hand: 'Homemade Apple', 'Segoe Script', 'Bradley Hand', cursive;
   --font-weight-normal: 400;
   --font-weight-medium: 500;
   --font-weight-bold: 700;
@@ -23,40 +20,17 @@
   --space-4: 1rem;
   --space-5: 1.5rem;
   --space-6: 2rem;
-  --space-7: 3rem;
-  --space-panel-projects: 1.3125rem;
-  --space-panel-list: 1.6875rem;
 
   --shell-width: 53rem;
   --spine-gutter: clamp(1rem, 2.5vw, 2rem);
-  /* This value is half the height of the split when the panels are closed. Change it if the identity rail height changes. */
-  --split-half-height: 12.1875rem;
-  --top-band-height: 3.25rem;
   --avatar-size: 5rem;
   --focus-width: 2px;
-  --color-bg: #f3efec;
-  --color-text-primary: #292929;
-  --color-text-secondary: #414141;
-  --color-text-dim: #565656;
-  --color-link-hover: #1d1d1d;
-  --color-divider: #dcd1bf;
-  --color-institution: #553c00;
-  --color-logo: #b8860b;
   /* Blur is baked in (16px light, 26px dark); sharp originals are in wallpapers/. */
   --wallpaper: url('/wallpaper-light.webp');
   --wallpaper-scrim: rgb(243 239 236 / 0.66);
 }
 
 [data-theme='dark'] {
-  color-scheme: dark;
-  --color-bg: #050505;
-  --color-text-primary: #cccccc;
-  --color-text-secondary: #ababab;
-  --color-text-dim: #909090;
-  --color-link-hover: #dbdbdb;
-  --color-divider: #252525;
-  --color-institution: #d6a53b;
-  --color-logo: #f4bc45;
   --wallpaper: url('/wallpaper-dark.webp');
   --wallpaper-scrim: rgb(5 5 5 / 0.82);
 }
@@ -105,7 +79,7 @@ body {
 }
 
 #content {
-  scroll-margin-top: calc(var(--top-band-height) + var(--space-4));
+  scroll-margin-top: var(--space-4);
 }
 
 .backdrop {
@@ -125,7 +99,7 @@ body {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(var(--wallpaper-scrim), var(--wallpaper-scrim));
+  background: var(--wallpaper-scrim);
 }
 
 button {
@@ -142,44 +116,13 @@ button {
   min-height: 100vh;
   min-height: 100dvh;
   margin-inline: auto;
-  /* Center vertically, but never closer than 2rem to the top. */
-  padding: max(var(--space-6), calc(50dvh - var(--split-half-height))) var(--space-5) var(--space-6);
+  padding: var(--space-6) var(--space-5);
 }
 
-.utility {
-  position: fixed;
-  top: var(--space-3);
-  inset-inline: var(--space-5);
-  z-index: 10;
-  display: flex;
-  justify-content: space-between;
-}
-
-/* Keep content from showing through the fixed icons. */
-.utility::before {
-  content: '';
-  position: fixed;
-  inset: 0 0 auto;
-  height: var(--top-band-height);
-  z-index: -1;
-  background: var(--color-bg);
-  border-bottom: 1px solid var(--color-divider);
-}
-
-.icon-button {
-  display: inline-flex;
-  align-items: center;
-  padding: var(--space-1);
-  border: 0;
-  background: transparent;
-  color: var(--color-text-secondary);
-  cursor: pointer;
-  transition: color 160ms ease;
-}
-
-.icon-button:hover,
-.use-link:hover > svg {
-  color: var(--color-link-hover);
+/* The projects gallery uses the whole viewport instead of the reading column. */
+.content-wide {
+  max-width: none;
+  padding-inline: clamp(var(--space-5), 4vw, 4rem);
 }
 
 .split {
@@ -187,6 +130,11 @@ button {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   padding-block: var(--space-5);
+}
+
+/* Center the home split while there is spare height. Auto margins collapse on overflow. */
+.home {
+  margin-block: auto;
 }
 
 /* Use Geist for the home intro and panel copy; keep headings in Merriweather. */
@@ -222,12 +170,57 @@ button {
   padding-inline-start: var(--spine-gutter);
 }
 
+.page-index {
+  display: flex;
+  flex-direction: column;
+}
+
+.page-index a {
+  display: block;
+  padding-block: var(--space-3);
+  border-top: 1px solid var(--color-divider);
+  color: inherit;
+  text-decoration: none;
+}
+
+.page-index a:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.page-index .index-title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-serif);
+  font-size: var(--font-size-heading);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.5;
+}
+
+.page-index .index-title svg {
+  flex: none;
+  color: var(--color-text-dim);
+}
+
+.page-index .index-note {
+  display: block;
+  margin-top: var(--space-1);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+}
+
+.page-index a:hover .index-title,
+.page-index a:focus-visible .index-title {
+  text-decoration: underline;
+  text-underline-offset: var(--space-1);
+}
+
 /* Morph the face between home and the page bar instead of fading two copies. */
 .avatar {
   display: block;
   width: var(--avatar-size);
   height: var(--avatar-size);
-  flex: 0 0 var(--avatar-size);
   margin-bottom: var(--space-4);
   border: 1px solid var(--color-divider);
   border-radius: 50%;
@@ -295,11 +288,9 @@ p {
 }
 
 .connect-links button {
-  padding: var(--space-1);
   border: 0;
   background: none;
   cursor: pointer;
-  font: inherit;
 }
 
 .connect-links a:hover,
@@ -315,25 +306,76 @@ p {
   white-space: nowrap;
 }
 
-.identity-quote {
-  margin: var(--space-4) 0 0 var(--space-1);
-  color: var(--color-text-secondary);
-  font-family: var(--font-hand);
-  font-size: var(--font-size-display);
-  line-height: 1.4;
-  transform: rotate(-1.5deg);
-  transform-origin: left center;
+/* The inner block owns spacing and layout. The outer element is only the live region. */
+.now-playing-inner {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  margin-top: var(--space-5);
+  font-family: var(--font-ui);
+  font-size: var(--font-size-caption);
+  line-height: 1.5;
 }
+
+.now-playing p {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--color-text-secondary);
+}
+
+.now-playing-thumb {
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 2px;
+  object-fit: cover;
+  background: var(--color-divider);
+}
+
+.now-playing-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  color: var(--color-text-dim);
+}
+
+.now-playing-label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-text-dim);
+}
+
+.now-playing-label svg {
+  flex: none;
+}
+
+.now-playing a {
+  display: block;
+  overflow: hidden;
+  color: var(--color-text-primary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-underline-offset: 2px;
+  text-decoration-color: var(--color-divider);
+}
+
+.now-playing-time {
+  display: block;
+  color: var(--color-text-dim);
+}
+
+
 
 .site-nav {
   display: flex;
   gap: var(--space-4);
   font-family: var(--font-ui);
   font-size: var(--font-size-small);
-}
-
-.home .site-nav {
-  margin-top: var(--space-4);
 }
 
 .site-nav a {
@@ -364,64 +406,12 @@ ol {
   padding-left: var(--space-5);
 }
 
-.uses-grid {
-  padding-left: 0;
-  list-style: none;
-  /* Cancel the first row's padding so the subtitle gap is unchanged. */
-  margin-top: calc(-1 * var(--space-2));
-}
-
-li {
+.prose li {
   padding-left: var(--space-2);
 }
 
-li + li {
+.prose li + li {
   margin-top: var(--space-5);
-}
-
-.projects-list li + li {
-  margin-top: var(--space-1);
-}
-
-.projects-list .project-link {
-  padding-block: var(--space-1);
-}
-
-.projects-list li p {
-  margin-top: var(--space-1);
-}
-
-.projects-list,
-.plain-list {
-  /* Keep the first row's line box at the item text size. */
-  font-size: var(--font-size-small);
-}
-
-.projects-list li::marker {
-  color: var(--color-text-dim);
-  font-size: var(--font-size-small);
-  font-variant-numeric: tabular-nums;
-}
-
-.uses-grid > li {
-  padding-left: 0;
-  padding-block: var(--space-2);
-}
-
-.item-title {
-  font-weight: var(--font-weight-medium);
-  font-size: var(--font-size-small);
-}
-
-:is(.use-link, .project-link) .item-title {
-  text-decoration: underline;
-  text-decoration-color: currentColor;
-  text-decoration-thickness: 1px;
-  text-underline-offset: var(--space-1);
-}
-
-[data-theme='dark'] :is(.use-link, .project-link) .item-title {
-  text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
 }
 
 .item-meta {
@@ -431,219 +421,31 @@ li + li {
   line-height: 1.35;
 }
 
-li p {
-  margin: var(--space-2) 0 0;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-small);
-}
-
-.uses-grid > li + li {
-  margin-top: 0;
-  border-top: 1px solid var(--color-divider);
-}
-
-.use-link,
-.project-link {
-  padding: var(--space-2);
-  margin: 0 calc(-1 * var(--space-2));
-  color: inherit;
-  text-decoration: none;
-}
-
-.use-link {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.project-link {
-  display: block;
-}
-
-.use-link > svg {
-  flex: none;
-  color: var(--color-text-secondary);
-  transition: color 160ms ease;
-}
-
-.uses-grid .use-link {
-  padding-block: var(--space-1);
-}
-
-.use-copy {
-  /* Keep the line box at the 13px title metrics, not the link's 16px strut. */
-  font-size: var(--font-size-small);
-}
-
-.uses-grid .item-meta {
-  margin-top: var(--space-2);
-}
-
-@media (min-width: 40rem) {
-  .uses-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .uses-grid > li + li {
-    border-top: 0;
-  }
-
-  .uses-grid > li:nth-child(n + 3) {
-    border-top: 1px solid var(--color-divider);
-  }
-
-  .uses-grid > li:nth-child(odd) {
-    padding-right: var(--space-5);
-  }
-
-  .uses-grid > li:nth-child(even) {
-    border-left: 1px solid var(--color-divider);
-    padding-left: var(--space-5);
-  }
-}
-
-.section-sub {
-  margin: 0 0 var(--space-3);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-small);
-}
-
-.disclosure {
-  interpolate-size: allow-keywords;
-  border-top: 1px solid var(--color-divider);
-  scroll-margin-top: var(--space-5);
-}
-
-.disclosure::details-content {
-  content-visibility: hidden;
-  block-size: 0;
-  overflow: hidden;
-  transition:
-    block-size 300ms cubic-bezier(0.22, 1, 0.36, 1),
-    content-visibility 300ms allow-discrete;
-}
-
-.disclosure[open]::details-content {
-  content-visibility: visible;
-  block-size: auto;
-}
-
-.disclosure:first-child {
-  border-top: 0;
-}
-
-.disclosure summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  padding-block: var(--space-3);
-  font-family: var(--font-serif);
-  font-size: var(--font-size-heading);
-  font-weight: var(--font-weight-medium);
-  line-height: 1.5;
-  list-style: none;
-  cursor: pointer;
-}
-
-.disclosure summary h2 {
+/* Multi-column grid for the Desktop tool group. */
+.item-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--space-2) var(--space-5);
   margin: 0;
-  font: inherit;
+  padding: 0;
+  list-style: none;
 }
 
-.disclosure:first-child summary {
-  padding-top: 0;
-}
-
-.disclosure summary::-webkit-details-marker {
-  display: none;
-}
-
-.disclosure summary svg {
+.item-grid svg {
   flex: none;
-  color: var(--color-text-dim);
-  transition: transform 160ms ease;
-}
-
-.disclosure[open] summary svg {
-  transform: rotate(180deg);
-}
-
-.disclosure-body {
-  padding-block: var(--space-1) var(--space-3);
-}
-
-/* Give expanded panels even breathing room above and below their contents. */
-.disclosure-body:has(.project-link) {
-  padding-block-end: var(--space-panel-projects);
-}
-
-.disclosure-body:has(.plain-list) {
-  padding-block-end: var(--space-panel-list);
-}
-
-.disclosure-body .section-sub,
-.disclosure-body li {
-  opacity: 0;
-  transform: translateY(6px);
-  transition:
-    opacity 140ms ease,
-    transform 160ms ease;
-}
-
-.disclosure.is-open .disclosure-body .section-sub,
-.disclosure.is-open .disclosure-body li {
-  opacity: 1;
-  transform: none;
-  transition:
-    opacity 200ms ease,
-    transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.disclosure.is-open .disclosure-body .section-sub {
-  transition-delay: 20ms;
-}
-
-.disclosure.is-open .disclosure-body li:nth-child(1) {
-  transition-delay: 40ms;
-}
-
-.disclosure.is-open .disclosure-body li:nth-child(2) {
-  transition-delay: 70ms;
-}
-
-.disclosure.is-open .disclosure-body li:nth-child(3) {
-  transition-delay: 100ms;
-}
-
-.disclosure.is-open .disclosure-body li:nth-child(4) {
-  transition-delay: 130ms;
-}
-
-.disclosure.is-open .disclosure-body li:nth-child(5) {
-  transition-delay: 160ms;
-}
-
-.disclosure.is-open .disclosure-body li:nth-child(n + 6) {
-  transition-delay: 190ms;
-}
-
-.plain-list > li + li {
-  margin-top: var(--space-3);
-}
-
-/* --- Document page: about --- */
-.content.is-document {
-  /* Start document pages at the top, clear of the utility bar. */
-  padding-top: calc(var(--top-band-height) + var(--space-6));
+  color: var(--color-text-secondary);
 }
 
 /* --- Reader layout --- */
 .reader {
   width: min(100%, 40rem);
   margin-inline: auto;
-  padding-block-end: var(--space-7);
+}
+
+/* The shell's bottom padding is the whole tail, so drop the last block's margin. */
+.reader > :last-child,
+.prose > :last-child {
+  margin-bottom: 0;
 }
 
 .page-bar {
@@ -697,7 +499,8 @@ li p {
   background-color: var(--color-text-primary);
 }
 
-.reader h1 {
+.reader h1,
+.projects-page h1 {
   margin: 0 0 var(--space-2);
   font-family: var(--font-serif);
   font-size: var(--font-size-display);
@@ -712,21 +515,22 @@ li p {
   font-size: var(--font-size-body);
 }
 
-.page-note a {
+:is(.page-note, .prose) a {
   color: inherit;
   text-decoration-color: currentColor;
   text-decoration-thickness: 1px;
   text-underline-offset: var(--space-1);
 }
 
-[data-theme='dark'] .page-note a {
+/* Use a lighter underline in dark mode because full strength reads too heavy. */
+[data-theme='dark'] :is(.page-note, .prose) a {
   text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
 }
 
 /* --- About content --- */
 .prose {
   color: var(--color-text-secondary);
-  font-size: 1rem;
+  font-size: var(--font-size-body);
 }
 
 .prose > :first-child {
@@ -741,7 +545,7 @@ li p {
   margin-top: var(--space-6);
   color: var(--color-text-primary);
   font-family: var(--font-serif);
-  font-size: 1.125rem;
+  font-size: var(--font-size-heading);
   line-height: 1.4;
 }
 
@@ -751,18 +555,6 @@ li p {
   font-family: var(--font-serif);
   font-size: 1.0625rem;
   line-height: 1.4;
-}
-
-.prose a {
-  color: inherit;
-  text-decoration-color: currentColor;
-  text-decoration-thickness: 1px;
-  text-underline-offset: var(--space-1);
-}
-
-/* Use a lighter underline in dark mode because full strength reads too heavy. */
-[data-theme='dark'] .prose a {
-  text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
 }
 
 .prose hr {
@@ -816,6 +608,28 @@ li p {
   color: var(--color-text-secondary);
 }
 
+.prose .stack-list a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: inherit;
+  text-decoration-color: var(--color-divider);
+  text-underline-offset: var(--space-1);
+}
+
+.prose .stack-list a:hover {
+  color: var(--color-link-hover);
+}
+
+.prose .stack-list.item-grid {
+  display: grid;
+  gap: var(--space-2) var(--space-5);
+}
+
+.stack-group-wide {
+  grid-column: 1 / -1;
+}
+
 /* --- About colophon --- */
 .prose .colophon {
   display: grid;
@@ -840,6 +654,87 @@ li p {
   font-size: var(--font-size-detail);
   line-height: 1.5;
   overflow-wrap: anywhere;
+}
+
+/* --- Projects page --- */
+.project-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(25rem, 100%), 1fr));
+  gap: var(--space-5);
+}
+
+.project-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid var(--color-divider);
+  border-radius: 4px;
+  color: inherit;
+  font-family: var(--font-ui);
+  text-decoration: none;
+  transition: border-color 160ms ease;
+}
+
+.project-card:hover {
+  border-color: var(--color-text-dim);
+}
+
+.project-media {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-bottom: 1px solid var(--color-divider);
+  background: var(--color-divider);
+}
+
+.project-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+.project-body {
+  padding: var(--space-4);
+}
+
+.project-card h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: var(--font-size-heading);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.4;
+  transition: color 160ms ease;
+}
+
+.project-card:hover h2 {
+  color: var(--color-link-hover);
+}
+
+.project-icon {
+  display: inline-flex;
+  flex: none;
+  color: var(--color-text-secondary);
+}
+
+.project-icon svg {
+  /* Match the heading's font size. */
+  width: 1em;
+  height: 1em;
+}
+
+.project-card .item-meta {
+  margin-top: var(--space-1);
+}
+
+.project-description {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
 }
 
 /* Announce state changes to screen readers without affecting layout. */
@@ -869,14 +764,13 @@ a:focus-visible {
 }
 
 @media (max-width: 56rem) {
-  .content {
-    /* The split's top inset lives here on mobile. */
-    padding-top: calc(max(var(--space-5), 12vh) + var(--space-5));
+  .home {
+    margin-block: 0;
   }
 
   .split {
     display: block;
-    padding-block: 0 var(--space-7);
+    padding-block: 0 var(--space-5);
   }
 
   .split::before {
@@ -894,11 +788,11 @@ a:focus-visible {
 
   .links {
     margin-top: var(--space-6);
-    padding: var(--space-6) 0 0;
+    padding: 0;
   }
 }
 
-/* Fade and slide only the page body; leave the root snapshot still for the theme wipe. */
+/* Fade and slide only the page body; leave the root snapshot still. */
 @view-transition {
   navigation: auto;
 }
@@ -928,13 +822,6 @@ a:focus-visible {
   animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
 }
 
-/* Let the theme wipe cover the bar and face in one snapshot. */
-html.theme-switching .page-bar,
-html.theme-switching .avatar,
-html.theme-switching .page-bar-avatar-frame {
-  view-transition-name: none;
-}
-
 ::view-transition-old(page) {
   animation: 180ms cubic-bezier(0.2, 0.7, 0.3, 1) both page-leave;
 }
@@ -957,73 +844,15 @@ html.theme-switching .page-bar-avatar-frame {
   }
 }
 
-@property --theme-wipe {
-  syntax: "<percentage>";
-  inherits: false;
-  initial-value: 100%;
-}
-
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
 }
 
-/* Hide the new root snapshot during page changes; the browser can capture it before the wallpaper paints.
-   Theme toggles keep both snapshots so the wipe reveals the new theme. */
-html:not(.theme-switching)::view-transition-new(root) {
+/* Hide the new root snapshot during page changes; the browser can capture it before the wallpaper paints. */
+::view-transition-new(root) {
   visibility: hidden;
-}
-
-/* 45deg moves the wipe edge corner-to-corner at any viewport size. */
-html.theme-switching::view-transition-new(root) {
-  --theme-wipe: 100%;
-  -webkit-mask-image: linear-gradient(
-    45deg,
-    transparent var(--theme-wipe),
-    black var(--theme-wipe)
-  );
-  mask-image: linear-gradient(
-    45deg,
-    transparent var(--theme-wipe),
-    black var(--theme-wipe)
-  );
-  animation: theme-wipe 450ms cubic-bezier(0.4, 0, 0.2, 1) both;
-}
-
-@keyframes theme-wipe {
-  from {
-    --theme-wipe: 100%;
-  }
-
-  to {
-    --theme-wipe: 0%;
-  }
-}
-
-/* Freeze scrolling during the wipe and pad the body to keep scrollbar width. */
-html.theme-switching {
-  overflow: hidden;
-}
-
-html.theme-switching body {
-  padding-right: var(--theme-scrollbar-width, 0px);
-}
-
-/* Let the theme wipe animate the root snapshot; exclude the page group. */
-html.theme-switching .content {
-  view-transition-name: none;
-}
-
-html.theme-switching body,
-html.theme-switching .icon-button,
-html.theme-switching .connect-links a,
-html.theme-switching .connect-links .connect-static,
-html.theme-switching .connect-links button,
-html.theme-switching .page-bar-avatar-frame,
-html.theme-switching .disclosure summary svg,
-html.theme-switching .use-link > svg {
-  transition: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1033,27 +862,10 @@ html.theme-switching .use-link > svg {
 
   body,
   .skip-link,
-  .icon-button,
   .connect-links a,
   .connect-links .connect-static,
   .connect-links button,
-  .page-bar-avatar,
-  .page-bar-avatar-frame,
-  .disclosure summary svg,
-  .use-link > svg {
-    transition: none;
-  }
-
-  .disclosure::details-content {
-    transition: none;
-  }
-
-  .disclosure-body .section-sub,
-  .disclosure-body li,
-  .disclosure.is-open .disclosure-body .section-sub,
-  .disclosure.is-open .disclosure-body li {
-    opacity: 1;
-    transform: none;
+  .page-bar-avatar-frame {
     transition: none;
   }
 
