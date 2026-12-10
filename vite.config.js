@@ -1,11 +1,52 @@
+// @ts-check
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import { svelte } from '@sveltejs/vite-plugin-svelte'
-import { formatTitle, pages } from './src/pages.js'
+import { formatTitle, pages, routes } from './src/pages.js'
 
 const origin = 'https://athaurian.github.io'
 const buildDate = new Date().toISOString().slice(0, 10)
 
+// The palette is stored in one file. Inline it into the shell so the first paint is themed.
+/** @returns {import('vite').Plugin} */
+function inlinePalette() {
+  const palettePath = fileURLToPath(new URL('./src/palette.css', import.meta.url))
+
+  return {
+    name: 'inline-palette',
+    transformIndexHtml: {
+      order: 'pre',
+      handler(html) {
+        const palette = readFileSync(palettePath, 'utf8').trim()
+        return html.replace('/* __PALETTE__ */', () => palette)
+      },
+    },
+  }
+}
+
+// Analytics belongs in the deployed build, not the dev server.
+/** @returns {import('vite').Plugin} */
+function cloudflareBeacon() {
+  return {
+    name: 'cloudflare-beacon',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html) {
+        const beacon = `<script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js"
+      data-cf-beacon='{"token": "b116ca412ab94b839ef5a3f8b47d8d00"}'
+    ></script>`
+        return html.replace('</body>', `  ${beacon}\n  </body>`)
+      },
+    },
+  }
+}
+
 // Vite's define skips .svelte files, so replace the token before Svelte compiles.
+/** @returns {import('vite').Plugin} */
 function buildDateDefine() {
   return {
     name: 'build-date-define',
@@ -17,19 +58,20 @@ function buildDateDefine() {
   }
 }
 
+/** @param {string} value */
 function escapeHtml(value) {
-  return String(value).replace(
-    /[&<>"]/g,
-    (character) =>
-      ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-      })[character],
-  )
+  /** @type {Record<string, string>} */
+  const entities = {
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+  }
+
+  return String(value).replace(/[&<>"]/g, (character) => entities[character])
 }
 
+/** @param {string} inner */
 function noscriptBlock(inner) {
   return `<noscript>
       <div style="max-width: 66ch; margin: 2rem auto; padding: 0 1rem; color: var(--color-text-secondary)">
@@ -38,6 +80,21 @@ function noscriptBlock(inner) {
     </noscript>`
 }
 
+/**
+ * @typedef {object} PageMeta
+ * @property {string} title
+ * @property {string} description
+ * @property {string} path
+ * @property {boolean} [canonical]
+ * @property {boolean} [noindex]
+ * @property {string} [noscript]
+ */
+
+/**
+ * @param {string} html
+ * @param {PageMeta} meta
+ * @returns {string}
+ */
 function withPageMeta(html, { title, description, path, canonical = true, noindex = false, noscript }) {
   const fullTitle = escapeHtml(formatTitle(title))
   const safeDescription = escapeHtml(description)
@@ -90,6 +147,7 @@ function withPageMeta(html, { title, description, path, canonical = true, noinde
   return output
 }
 
+/** @param {string[]} paths */
 function sitemap(paths) {
   const urls = paths.map((path) => `  <url><loc>${origin}/${path}</loc></url>`).join('\n')
 
@@ -103,6 +161,7 @@ ${urls}
 // Vite drops unknown attributes from the generated entry script, so restore the
 // render block after bundling. This stops the view-transition snapshot from
 // being captured before Svelte mounts the avatar.
+/** @returns {import('vite').Plugin} */
 function renderBlockingApp() {
   return {
     name: 'render-blocking-app',
@@ -124,6 +183,7 @@ function renderBlockingApp() {
 }
 
 // GitHub Pages serves static files, so emit a copy of the shell for each route.
+/** @returns {import('vite').Plugin} */
 function staticPages() {
   return {
     name: 'static-pages',
@@ -131,28 +191,23 @@ function staticPages() {
     enforce: 'post',
     generateBundle(_options, bundle) {
       const index = bundle['index.html']
-      if (!index) return
+      if (!index || index.type !== 'asset') return
 
       const html = String(index.source)
-      const entries = [
-        {
-          path: 'about/',
-          title: pages.about.title,
-          description: pages.about.description,
-          noscript: noscriptBlock(
-            `<p><strong style="color: var(--color-text-primary)">About</strong>: CS undergrad at Universitas Indonesia, making things for my own use.</p>
+      /** @type {Record<string, string>} */
+      const noscriptByRoute = {
+        about: `<p><strong style="color: var(--color-text-primary)">About</strong>: CS undergrad at Universitas Indonesia, making things for my own use.</p>
         <p><a href="/" style="color: inherit">Home</a> · <a href="https://github.com/athaurian" style="color: inherit">GitHub</a></p>`,
-          ),
-        },
-        {
-          path: 'writing/',
-          title: pages.writing.title,
-          description: pages.writing.description,
-          noscript: noscriptBlock(
-            `<p><strong style="color: var(--color-text-primary)">Writing</strong>: <a href="/" style="color: inherit">Home</a>.</p>`,
-          ),
-        },
-      ]
+        projects: `<p><strong style="color: var(--color-text-primary)">Projects</strong>: <a href="https://athaurian.github.io/dotfiles/" style="color: inherit">dotfiles</a>, <a href="https://github.com/athaurian/forge" style="color: inherit">forge</a>, <a href="https://athaurian.github.io/calpdf/" style="color: inherit">calpdf</a>.</p>
+        <p><a href="/" style="color: inherit">Home</a> · <a href="/about/" style="color: inherit">About</a></p>`,
+        writing: `<p><strong style="color: var(--color-text-primary)">Writing</strong>: <a href="/" style="color: inherit">Home</a>.</p>`,
+      }
+      const entries = routes.map((route) => ({
+        path: route.path.slice(1),
+        title: route.title,
+        description: route.description,
+        noscript: noscriptBlock(noscriptByRoute[route.name]),
+      }))
 
       for (const page of entries) {
         this.emitFile({
@@ -186,6 +241,12 @@ function staticPages() {
 }
 
 export default defineConfig({
-  define: { __BUILD_DATE__: JSON.stringify(buildDate) },
-  plugins: [buildDateDefine(), svelte(), renderBlockingApp(), staticPages()],
+  plugins: [
+    inlinePalette(),
+    buildDateDefine(),
+    svelte(),
+    renderBlockingApp(),
+    staticPages(),
+    cloudflareBeacon(),
+  ],
 })
