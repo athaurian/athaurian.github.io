@@ -4,6 +4,7 @@
   import DiscordMark from './DiscordMark.svelte'
   import GithubMark from './GithubMark.svelte'
   import LinkedInMark from './LinkedInMark.svelte'
+  import NowPlaying from './NowPlaying.svelte'
   import TypedTitle from './TypedTitle.svelte'
   import UiMark from './UiMark.svelte'
   import XMark from './XMark.svelte'
@@ -21,7 +22,7 @@
       clearTimeout(copyTimer)
       copyTimer = setTimeout(() => (copied = false), 1600)
     } catch {
-      // Clipboard access can be blocked; leave the tooltip unchanged.
+      // Clipboard access can be blocked. Leave the tooltip unchanged.
     }
   }
 
@@ -91,7 +92,6 @@
           {:else if social.copy}
             <button
               type="button"
-              class="connect-copy"
               class:is-copied={copied}
               aria-label={tooltip}
               title={tooltip}
@@ -115,10 +115,6 @@
     <span class="sr-only" aria-live="polite">
       {copied ? `Copied ${discordUsername} to clipboard` : ''}
     </span>
-    <nav class="site-nav" aria-label="Site">
-      <a href="/about/">About</a>
-      <a href="/writing/">Writing</a>
-    </nav>
-    <p class="identity-quote">Less is more.</p>
+    <NowPlaying />
   </div>
 </aside>
