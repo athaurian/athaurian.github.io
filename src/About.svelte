@@ -28,36 +28,55 @@
     </p>
     <p class="intro">
       Most of what I make is for my own use. I like to think that the process
-      says something about me. It probably doesn't.
+      says something about me.
     </p>
   </header>
 
   <div class="prose">
     <p>
-      When I'm not studying, I'm usually listening to music or reading on the
+      When I'm not studying, I'm usually listening to music or reading during my
       commute, partly so I don't go insane.
     </p>
+    <h2>Hobbies</h2>
+    <p>
+      I like playing the piano without any particular goal (and only when I have
+      the time), running short distances just to get moving after hours of
+      sitting, and reading fiction almost at random.
+    </p>
+    <p>HMU if we have anything in common :D</p>
     <h2>My stuff</h2>
     <p>
-      I published <a href="https://github.com/athaurian/dotfiles"
-        >my entire desktop setup</a
-      >. It took ages to get right, and it was worth every minute.
+      I've collected my projects on the <a href="/projects/">Projects page</a>.
+      The most complex thing I've built so far is my
+      <a href="https://github.com/athaurian/dotfiles">desktop setup</a>, and it's
+      still very much a work in progress. It took ages to get right, and it's
+      been worth every minute.
     </p>
 
     <h2>Tech</h2>
     <div class="stack">
       {#each stackGroups as group}
+        {@const id = `stack-${group.label.toLowerCase()}`}
+        {@const isDesktop = group.label === 'Desktop'}
         <section
           class="stack-group"
-          aria-labelledby={`stack-${group.label.toLowerCase()}`}
+          class:stack-group-wide={isDesktop}
+          aria-labelledby={id}
         >
-          <h3 id={`stack-${group.label.toLowerCase()}`}>{group.label}</h3>
-          <ul class="stack-list">
+          <h3 id={id}>{group.label}</h3>
+          <ul class="stack-list" class:item-grid={isDesktop}>
             {#each group.items as item}
               {@const Icon = item.icon}
               <li>
-                <Icon size={18} />
-                <span>{item.label}</span>
+                {#if item.link}
+                  <a href={item.link} target="_blank" rel="noreferrer">
+                    <Icon size={18} />
+                    <span>{item.label}</span>
+                  </a>
+                {:else}
+                  <Icon size={18} />
+                  <span>{item.label}</span>
+                {/if}
               </li>
             {/each}
           </ul>
@@ -78,7 +97,7 @@
       <dt>Built with</dt>
       <dd>Svelte / Vite / GitHub Pages</dd>
       <dt>Typefaces</dt>
-      <dd>Geist / Merriweather / Homemade Apple</dd>
+      <dd>Geist / Merriweather</dd>
     </dl>
 
     <hr />
