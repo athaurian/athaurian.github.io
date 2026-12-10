@@ -6,7 +6,10 @@
   const username = 'Athaurian'
   const profileUrl = `https://listenbrainz.org/user/${username}/`
   const apiUrl = `https://api.listenbrainz.org/1/user/${username}`
-  const pollMs = 30_000
+  const pollPlayingMs = 10_000
+  const pollIdleMs = 60_000
+  const pollFailedMs = 30_000
+  const pollMinMs = 5_000
   const relativeTime = new Intl.RelativeTimeFormat('en', { numeric: 'always' })
 
   let track = $state(null)
@@ -16,6 +19,8 @@
   let clock = $state(Date.now())
   let timer
   let request
+  let seenAt = 0
+  let rateLimitedUntil = 0
 
   // Use the largest elapsed unit only, so the label stays a single short state.
   function timeAgo(playedAt, nowMs) {
@@ -80,6 +85,7 @@
     const id = videoId(meta.additional_info?.origin_url)
     const query = [meta.artist_name, meta.track_name].filter(Boolean).join(' ')
     const title = [meta.artist_name, meta.track_name].filter(Boolean).join(' - ')
+    const durationMs = Number(meta.additional_info?.duration_ms) || 0
 
     return {
       title,
@@ -87,6 +93,7 @@
       thumb: id ? `https://i.ytimg.com/vi/${id}/mqdefault.jpg` : null,
       playedAt: listen.listened_at ?? null,
       nowPlaying,
+      durationMs,
     }
   }
 
@@ -105,13 +112,25 @@
 
   function setTrack(next) {
     if (sameTrack(next)) return
+    // Estimate when the current track ends from the first sighting, not each poll.
+    seenAt = next?.nowPlaying ? Date.now() : 0
     track = next
     thumbFailed = false
   }
 
   async function fetchJson(path, signal) {
     const response = await fetch(`${apiUrl}${path}`, { signal })
+    if (response.status === 429) {
+      rateLimitedUntil = Date.now() + 60_000
+      throw new Error('ListenBrainz rate limit reached')
+    }
     if (!response.ok) throw new Error(`ListenBrainz returned ${response.status}`)
+
+    // These headers are readable only when ListenBrainz exposes them to this origin.
+    const remaining = response.headers.get('X-RateLimit-Remaining')
+    const resetIn = Number(response.headers.get('X-RateLimit-Reset-In'))
+    if (remaining === '0' && resetIn > 0) rateLimitedUntil = Date.now() + resetIn * 1000
+
     return response.json()
   }
 
@@ -141,28 +160,61 @@
       if (request === controller) {
         ready = true
         clock = Date.now()
+        scheduleNext()
       }
     }
+  }
+
+  // Poll fast while a track is playing, slowly when idle, and right after its expected end.
+  function nextDelay() {
+    const now = Date.now()
+    if (rateLimitedUntil > now) return rateLimitedUntil - now
+    if (failed) return pollFailedMs
+    if (!track?.nowPlaying) return pollIdleMs
+
+    if (track.durationMs && seenAt) {
+      const untilEnd = seenAt + track.durationMs - now
+      if (untilEnd < pollPlayingMs) return Math.max(pollMinMs, untilEnd + 2_000)
+    }
+
+    return pollPlayingMs
+  }
+
+  function scheduleNext() {
+    window.clearTimeout(timer)
+    timer = window.setTimeout(() => {
+      if (!document.hidden) refresh()
+    }, nextDelay())
   }
 
   onMount(() => {
     refresh()
 
-    timer = window.setInterval(() => {
-      if (!document.hidden) refresh()
-    }, pollMs)
-
     const onVisibility = () => {
-      if (!document.hidden) refresh()
+      if (document.hidden) {
+        window.clearTimeout(timer)
+      } else {
+        refresh()
+      }
+    }
+
+    const onPageShow = (event) => {
+      if (event.persisted) refresh()
     }
 
     document.addEventListener('visibilitychange', onVisibility)
+    window.addEventListener('focus', refresh)
+    window.addEventListener('online', refresh)
+    window.addEventListener('pageshow', onPageShow)
 
     return () => {
-      window.clearInterval(timer)
+      window.clearTimeout(timer)
       request?.abort()
       request = null
       document.removeEventListener('visibilitychange', onVisibility)
+      window.removeEventListener('focus', refresh)
+      window.removeEventListener('online', refresh)
+      window.removeEventListener('pageshow', onPageShow)
     }
   })
 </script>
