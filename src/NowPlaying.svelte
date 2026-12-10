@@ -1,7 +1,7 @@
 <!-- Now playing line for the identity rail, fed by ListenBrainz. -->
 <script>
   import { onMount } from 'svelte'
-  import { CloudOff, History, Music } from '@lucide/svelte'
+  import { CloudOff, History, Music, Repeat } from '@lucide/svelte'
 
   const username = 'Athaurian'
   const profileUrl = `https://listenbrainz.org/user/${username}/`
@@ -15,7 +15,8 @@
   let track = $state(null)
   let ready = $state(false)
   let failed = $state(false)
-  let thumbFailed = $state(false)
+  let failedThumb = $state(null)
+  let onRepeat = $state(false)
   let clock = $state(Date.now())
   let timer
   let request
@@ -82,10 +83,12 @@
     const meta = listen?.track_metadata
     if (!meta?.artist_name && !meta?.track_name) return null
 
-    const id = videoId(meta.additional_info?.origin_url)
+    const info = meta.additional_info ?? {}
+    const id = videoId(info.origin_url)
     const query = [meta.artist_name, meta.track_name].filter(Boolean).join(' ')
     const title = [meta.artist_name, meta.track_name].filter(Boolean).join(' - ')
-    const durationMs = Number(meta.additional_info?.duration_ms) || 0
+    // Clients send either milliseconds or whole seconds.
+    const durationMs = Number(info.duration_ms) || (Number(info.duration) || 0) * 1000
 
     return {
       title,
@@ -110,12 +113,36 @@
     )
   }
 
+  // A repeat is the same song twice in a row, about one duration apart.
+  function isLooping(listens) {
+    const [latest, previous] = listens
+    if (!latest?.listened_at || !previous?.listened_at) return false
+
+    const meta = latest.track_metadata
+    const prevMeta = previous.track_metadata
+    if (meta?.track_name !== prevMeta?.track_name || meta?.artist_name !== prevMeta?.artist_name) return false
+
+    const info = meta.additional_info ?? {}
+    const durationMs = Number(info.duration_ms) || (Number(info.duration) || 0) * 1000
+    if (!durationMs) return false
+
+    const gapMs = (latest.listened_at - previous.listened_at) * 1000
+    const tolerance = Math.max(10_000, durationMs * 0.1)
+    if (Math.abs(gapMs - durationMs) > tolerance) return false
+
+    // The claim expires once the next iteration's listen is overdue.
+    return Date.now() < latest.listened_at * 1000 + durationMs * 1.5
+  }
+
   function setTrack(next) {
     if (sameTrack(next)) return
+    // Keep the cover when the same song arrives from a source without a video id.
+    if (next && !next.thumb && track?.thumb && next.title === track.title) {
+      next.thumb = track.thumb
+    }
     // Estimate when the current track ends from the first sighting, not each poll.
     seenAt = next?.nowPlaying ? Date.now() : 0
     track = next
-    thumbFailed = false
   }
 
   async function fetchJson(path, signal) {
@@ -138,26 +165,37 @@
     request?.abort()
     const controller = new AbortController()
     request = controller
+    // An aborted request can still resolve. Only the latest one may write state.
+    const stale = () => request !== controller || controller.signal.aborted
 
     try {
       const playingNow = await fetchJson('/playing-now', controller.signal)
+      if (stale()) return
       const current = playingNow?.payload?.listens?.[0]
 
       if (playingNow?.payload?.count > 0) {
         const next = toTrack(current, true)
-        setTrack(next)
-        failed = next === null
-        return
+        if (next) {
+          setTrack(next)
+          onRepeat = false
+          failed = false
+          return
+        }
+        // Unusable now-playing metadata falls through to the listen history.
       }
 
-      const recent = await fetchJson('/listens?count=1', controller.signal)
-      setTrack(toTrack(recent?.payload?.listens?.[0], false))
+      const recent = await fetchJson('/listens?count=2', controller.signal)
+      if (stale()) return
+      const listens = recent?.payload?.listens ?? []
+      setTrack(toTrack(listens[0], false))
+      onRepeat = isLooping(listens)
       failed = false
     } catch (error) {
-      if (error?.name === 'AbortError') return
+      if (stale() || error?.name === 'AbortError') return
+      // Keep the last known track. A failed poll means stale data, not unavailable data.
       failed = true
     } finally {
-      if (request === controller) {
+      if (!stale()) {
         ready = true
         clock = Date.now()
         scheduleNext()
@@ -170,6 +208,8 @@
     const now = Date.now()
     if (rateLimitedUntil > now) return rateLimitedUntil - now
     if (failed) return pollFailedMs
+    // A loop is active listening, so keep the short cadence to catch the next iteration.
+    if (onRepeat) return pollPlayingMs
     if (!track?.nowPlaying) return pollIdleMs
 
     if (track.durationMs && seenAt) {
@@ -221,19 +261,22 @@
 
 <div class="now-playing" aria-live="polite" aria-busy={!ready}>
   <div class="now-playing-inner">
-    {#if track?.thumb && !thumbFailed}
-      <img
-        class="now-playing-thumb"
-        src={track.thumb}
-        alt=""
-        width="36"
-        height="36"
-        onerror={() => (thumbFailed = true)}
-        onload={(event) => {
-          const image = event.currentTarget
-          if (image.naturalWidth === 120 && image.naturalHeight === 90) thumbFailed = true
-        }}
-      />
+    {#if track?.thumb && track.thumb !== failedThumb}
+      {@const thumb = track.thumb}
+      {#key thumb}
+        <img
+          class="now-playing-thumb"
+          src={thumb}
+          alt=""
+          width="36"
+          height="36"
+          onerror={() => (failedThumb = thumb)}
+          onload={(event) => {
+            const image = event.currentTarget
+            if (image.naturalWidth === 120 && image.naturalHeight === 90) failedThumb = thumb
+          }}
+        />
+      {/key}
     {:else if failed && !track}
       <span class="now-playing-icon" aria-hidden="true"><CloudOff size={20} /></span>
     {:else}
@@ -244,6 +287,10 @@
         <span class="now-playing-label">
           {#if track.nowPlaying}
             Now playing
+          {:else if onRepeat}
+            <Repeat size={14} aria-hidden="true" />
+            <span aria-hidden="true">On repeat</span>
+            <span class="sr-only">Playing on repeat</span>
           {:else}
             <History size={14} aria-hidden="true" />
             <span aria-hidden="true">{status}</span>
