@@ -28,17 +28,6 @@
     <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="stylesheet" href="/fonts.css" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Merriweather:wght@300..900&display=swap"
-      rel="stylesheet"
-    />
-    <!-- The text= subset covers only Home's "Less is more." quote; expand it before using the font elsewhere. -->
-    <link
-      href="https://fonts.googleapis.com/css2?family=Homemade+Apple&text=Less%20is%20more.&display=swap"
-      rel="stylesheet"
-    />
     <link rel="preload" as="image" href="/wallpaper-light.webp" media="(prefers-color-scheme: light)" />
     <link rel="preload" as="image" href="/wallpaper-dark.webp" media="(prefers-color-scheme: dark)" />
     <title>athaurian</title>
@@ -58,27 +47,7 @@
     </script>
     <style>
       /* Inline theme variables to avoid a color flash before the CSS loads. */
-      :root {
-        color-scheme: light;
-        --color-bg: #f3efec;
-        --color-text-primary: #292929;
-        --color-text-secondary: #414141;
-        --color-text-dim: #565656;
-        --color-link-hover: #1d1d1d;
-        --color-divider: #dcd1bf;
-        --color-institution: #553c00;
-      }
-
-      [data-theme='dark'] {
-        color-scheme: dark;
-        --color-bg: #050505;
-        --color-text-primary: #cccccc;
-        --color-text-secondary: #ababab;
-        --color-text-dim: #909090;
-        --color-link-hover: #dbdbdb;
-        --color-divider: #252525;
-        --color-institution: #d6a53b;
-      }
+      /* __PALETTE__ */
 
       html, body {
         background: var(--color-bg);
@@ -86,20 +55,11 @@
       }
     </style>
     <script>
-      // Apply the saved theme before paint, falling back to the system theme; keep theme-color in sync.
+      // Follow the system theme before paint, and keep theme-color in sync when it changes.
       (() => {
         const mq = window.matchMedia('(prefers-color-scheme: dark)')
-        const stored = () => {
-          try {
-            const value = localStorage.getItem('theme')
-            return value === 'light' || value === 'dark' ? value : null
-          } catch {
-            return null
-          }
-        }
         const apply = () => {
-          const theme = stored() ?? (mq.matches ? 'dark' : 'light')
-          document.documentElement.dataset.theme = theme
+          document.documentElement.dataset.theme = mq.matches ? 'dark' : 'light'
           const meta = document.querySelector('meta[name="theme-color"]')
           if (meta) meta.content = getComputedStyle(document.documentElement).getPropertyValue('--color-bg').trim()
         }
@@ -115,7 +75,7 @@
       <div style="max-width: 66ch; margin: 2rem auto; padding: 0 1rem; color: var(--color-text-secondary)">
         <p><strong style="color: var(--color-text-primary)">athaurian</strong>: CS undergrad at Universitas Indonesia, making things for my own use.</p>
         <p>
-          This layout needs JavaScript for the collapsible sections. The projects are
+          This layout needs JavaScript. The projects are
           <a href="https://athaurian.github.io/dotfiles/" style="color: inherit">dotfiles</a>,
           <a href="https://github.com/athaurian/forge" style="color: inherit">forge</a>, and
           <a href="https://athaurian.github.io/calpdf/" style="color: inherit">calpdf</a>.
@@ -131,10 +91,5 @@
         </p>
       </div>
     </noscript>
-    <script
-      type="module"
-      src="https://static.cloudflareinsights.com/beacon.min.js"
-      data-cf-beacon='{"token": "b116ca412ab94b839ef5a3f8b47d8d00"}'
-    ></script>
   </body>
 </html>
