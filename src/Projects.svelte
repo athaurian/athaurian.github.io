@@ -5,13 +5,10 @@
   import calibreCalpdfIcon from './assets/projects/calibre-calpdf.svg?raw'
   import calpdfIcon from './assets/projects/calpdf.svg?raw'
   import clipboardPickerIcon from './assets/projects/clipboard-picker.svg?raw'
-  import docsThemeIcon from './assets/projects/docs-theme.svg?raw'
   import dotfilesIcon from './assets/projects/dotfiles.svg?raw'
   import forgeIcon from './assets/projects/forge.svg?raw'
   import grafitIcon from './assets/projects/grafit.svg?raw'
-  import raincordFontsIcon from './assets/projects/raincord-fonts.svg?raw'
   import sessionManagerIcon from './assets/projects/session-manager.svg?raw'
-  import siteIcon from './assets/projects/athaurian-github-io.svg?raw'
   import found404Shot from './assets/projects/shots/404found.webp'
   import calibreCalpdfShot from './assets/projects/shots/calibre-calpdf.webp'
   import dotfilesShot from './assets/projects/shots/dotfiles.webp'
@@ -77,27 +74,6 @@
       link: 'https://github.com/athaurian/clipboard-picker',
       url: 'athaurian/clipboard-picker',
       icon: clipboardPickerIcon,
-    },
-    {
-      label: 'docs-theme',
-      description: 'Shared code and config for my documentation sites',
-      link: 'https://github.com/athaurian/docs-theme',
-      url: 'athaurian/docs-theme',
-      icon: docsThemeIcon,
-    },
-    {
-      label: 'raincord-fonts',
-      description: 'My font overrides for raincord',
-      link: 'https://github.com/athaurian/raincord-fonts',
-      url: 'athaurian/raincord-fonts',
-      icon: raincordFontsIcon,
-    },
-    {
-      label: 'athaurian.github.io',
-      description: 'My personal site',
-      link: 'https://athaurian.github.io/',
-      url: 'athaurian/athaurian.github.io',
-      icon: siteIcon,
     },
   ]
 </script>
