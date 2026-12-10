@@ -317,9 +317,11 @@ p {
   line-height: 1.5;
 }
 
+/* Keep the caption at a readable measure on the wide single-column layout. */
 .now-playing p {
   margin: 0;
   min-width: 0;
+  max-width: 50ch;
   overflow-wrap: anywhere;
   color: var(--color-text-secondary);
 }
@@ -354,12 +356,13 @@ p {
   flex: none;
 }
 
+/* Two lines at most, so a long title cannot stretch the rail. */
 .now-playing a {
-  display: block;
+  display: -webkit-box;
   overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   color: var(--color-text-primary);
-  text-overflow: ellipsis;
-  white-space: nowrap;
   text-underline-offset: 2px;
   text-decoration-color: var(--color-divider);
 }
