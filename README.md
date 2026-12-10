@@ -22,12 +22,14 @@ npm run preview  # preview the production build locally
 
 ## Editing content
 
-- **Homepage copy and links:** Edit the `projects`, `hobbies`, and `uses` arrays in `src/Home.svelte`.
-- **Social links and home navigation:** Edit `src/Identity.svelte`.
-- **Document-page navigation:** Edit `src/PageBar.svelte`.
+- **Home page index:** Edit the `index` array in `src/Home.svelte`.
+- **Projects:** Edit the list in `src/Projects.svelte`.
 - **About page:** Edit the copy in `src/About.svelte`.
+- **Tool lists:** Edit `src/tools.js`.
+- **Social links:** Edit `src/Identity.svelte`.
+- **Document-page navigation:** Edit `src/PageBar.svelte`.
 - **Page titles and descriptions:** Edit `src/pages.js`. The app and the build share it.
-- **Theme toggle and wallpaper link:** Edit `src/UtilityBar.svelte`.
+- **Now playing line:** Edit the `username` constant in `src/NowPlaying.svelte`.
 - **Site wallpapers:** See [Wallpapers](#wallpapers).
 
 ### Wallpapers
@@ -36,21 +38,23 @@ npm run preview  # preview the production build locally
 | :---------------------------- | :----------------------------------------------------------- |
 | `public/wallpaper-light.webp` | Light-theme background with a 16 px blur baked in.           |
 | `public/wallpaper-dark.webp`  | Dark-theme background with a 26 px blur baked in.            |
-| `wallpapers/`                 | Sharp originals linked from the eye icon in the utility bar. |
+| `wallpapers/`                 | Sharp originals of the two backgrounds.                      |
 
 - **Change a background:** Regenerate its blurred derivative in `public/`.
-- **Add a downloadable original:** Place the file in `wallpapers/`.
+- **Add an original:** Place the file in `wallpapers/`.
+- **Wallpaper themes:** The watercolor original is the light theme, the black one is the dark theme.
 
 ## Routes
 
-| Route       | Renders                          |
-| :---------- | :------------------------------- |
-| `/`         | `src/Home.svelte`                |
-| `/about/`   | `src/About.svelte`               |
-| `/writing/` | Placeholder in `src/App.svelte`  |
-| Other paths | 404 fallback in `src/App.svelte` |
+| Route        | Renders                          |
+| :----------- | :------------------------------- |
+| `/`          | `src/Home.svelte`                |
+| `/about/`    | `src/About.svelte`               |
+| `/projects/` | `src/Projects.svelte`            |
+| `/writing/`  | Placeholder in `src/App.svelte`  |
+| Other paths  | 404 fallback in `src/App.svelte` |
 
-- **Build:** `vite.config.js` emits the about and writing pages, `404.html`, and `sitemap.xml` into `dist/`.
+- **Build:** `vite.config.js` emits the about, projects and writing pages, `404.html`, and `sitemap.xml` into `dist/`.
 - **Development:** The dev server falls back to `index.html` for all routes, so no build is needed while editing.
 
 ## Deployment

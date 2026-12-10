@@ -1,5 +1,7 @@
 <!-- Top bar for pages that stand on their own, without the identity rail. -->
 <script>
+  import { routes } from './pages'
+
   let { current } = $props()
 </script>
 
@@ -10,7 +12,8 @@
     </span>
   </a>
   <nav class="site-nav" aria-label="Site">
-    <a href="/about/" aria-current={current === 'about' ? 'page' : undefined}>About</a>
-    <a href="/writing/" aria-current={current === 'writing' ? 'page' : undefined}>Writing</a>
+    {#each routes as route}
+      <a href={route.path} aria-current={current === route.name ? 'page' : undefined}>{route.title}</a>
+    {/each}
   </nav>
 </header>
