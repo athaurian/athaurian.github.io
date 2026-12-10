@@ -1,8 +1,16 @@
-/* Geist is self-hosted under SIL OFL 1.1; see /fonts/OFL.txt. */
+/* Geist and Merriweather are self-hosted under SIL OFL 1.1. See /fonts/OFL.txt and /fonts/Merriweather-OFL.txt. */
 @font-face {
   font-family: 'Geist';
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
   src: url('/fonts/geist-variable.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Merriweather';
+  font-style: normal;
+  font-weight: 300 900;
+  font-display: swap;
+  src: url('/fonts/merriweather-variable.woff2') format('woff2');
 }

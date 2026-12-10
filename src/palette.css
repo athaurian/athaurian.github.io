@@ -1,0 +1,24 @@
+/* Single source for the theme palette. index.html inlines this at build time. */
+:root {
+  color-scheme: light;
+  --color-bg: #f3efec;
+  --color-text-primary: #292929;
+  --color-text-secondary: #414141;
+  --color-text-dim: #565656;
+  --color-link-hover: #1d1d1d;
+  --color-divider: #dcd1bf;
+  --color-institution: #553c00;
+  --color-logo: #b8860b;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --color-bg: #050505;
+  --color-text-primary: #cccccc;
+  --color-text-secondary: #ababab;
+  --color-text-dim: #909090;
+  --color-link-hover: #dbdbdb;
+  --color-divider: #252525;
+  --color-institution: #d6a53b;
+  --color-logo: #f4bc45;
+}
