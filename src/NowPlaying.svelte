@@ -85,14 +85,13 @@
 
     const info = meta.additional_info ?? {}
     const id = videoId(info.origin_url)
-    const query = [meta.artist_name, meta.track_name].filter(Boolean).join(' ')
     const title = [meta.artist_name, meta.track_name].filter(Boolean).join(' - ')
     // Clients send either milliseconds or whole seconds.
     const durationMs = Number(info.duration_ms) || (Number(info.duration) || 0) * 1000
 
     return {
       title,
-      url: trackUrl(id, query),
+      url: trackUrl(id, title),
       thumb: id ? `https://i.ytimg.com/vi/${id}/mqdefault.jpg` : null,
       playedAt: listen.listened_at ?? null,
       nowPlaying,
