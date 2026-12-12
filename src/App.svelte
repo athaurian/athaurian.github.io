@@ -42,7 +42,6 @@
   })
 </script>
 
-<a class="skip-link" href="#content">Skip to content</a>
 <div class="backdrop" aria-hidden="true"></div>
 <div class="content" class:content-wide={route.name === 'projects'}>
   {#if route.name === 'home'}
@@ -52,13 +51,13 @@
   {:else if route.name === 'projects'}
     <Projects />
   {:else if route.name === 'writing'}
-    <main id="content" class="reader">
+    <main class="reader">
       <PageBar current="writing" />
       <h1>Writing</h1>
       <p class="page-note">Nothing here (yet).</p>
     </main>
   {:else}
-    <main id="content" class="reader">
+    <main class="reader">
       <PageBar />
       <h1>Page not found</h1>
       <p class="page-note">That link doesn't point anywhere. <a href="/">Go home</a>.</p>
