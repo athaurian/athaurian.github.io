@@ -15,7 +15,7 @@
   )
 </script>
 
-<main id="content" class="reader">
+<main class="reader">
   <PageBar current="about" />
 
   <header>

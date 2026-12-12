@@ -7,7 +7,7 @@
   const icons = { about: UserRound, projects: FolderGit2, writing: PenLine }
 </script>
 
-<main id="content" class="split home">
+<main class="split home">
   <Identity />
 
   <div class="links">

@@ -78,7 +78,7 @@
   ]
 </script>
 
-<main id="content" class="projects-page">
+<main class="projects-page">
   <PageBar current="projects" />
 
   <header>
