@@ -1,81 +1,81 @@
 <!-- Projects page. Edit the list below. -->
 <script>
-  import PageBar from './PageBar.svelte'
-  import found404Icon from './assets/projects/404found.svg?raw'
-  import calibreCalpdfIcon from './assets/projects/calibre-calpdf.svg?raw'
-  import calpdfIcon from './assets/projects/calpdf.svg?raw'
-  import clipboardPickerIcon from './assets/projects/clipboard-picker.svg?raw'
-  import dotfilesIcon from './assets/projects/dotfiles.svg?raw'
-  import forgeIcon from './assets/projects/forge.svg?raw'
-  import grafitIcon from './assets/projects/grafit.svg?raw'
-  import sessionManagerIcon from './assets/projects/session-manager.svg?raw'
-  import found404Shot from './assets/projects/shots/404found.webp'
-  import calibreCalpdfShot from './assets/projects/shots/calibre-calpdf.webp'
-  import dotfilesShot from './assets/projects/shots/dotfiles.webp'
-  import grafitShot from './assets/projects/shots/grafit.webp'
+import found404Icon from "./assets/projects/404found.svg?raw";
+import calibreCalpdfIcon from "./assets/projects/calibre-calpdf.svg?raw";
+import calpdfIcon from "./assets/projects/calpdf.svg?raw";
+import clipboardPickerIcon from "./assets/projects/clipboard-picker.svg?raw";
+import dotfilesIcon from "./assets/projects/dotfiles.svg?raw";
+import forgeIcon from "./assets/projects/forge.svg?raw";
+import grafitIcon from "./assets/projects/grafit.svg?raw";
+import sessionManagerIcon from "./assets/projects/session-manager.svg?raw";
+import found404Shot from "./assets/projects/shots/404found.webp";
+import calibreCalpdfShot from "./assets/projects/shots/calibre-calpdf.webp";
+import dotfilesShot from "./assets/projects/shots/dotfiles.webp";
+import grafitShot from "./assets/projects/shots/grafit.webp";
+import PageBar from "./PageBar.svelte";
 
-  const projects = [
-    {
-      label: 'dotfiles',
-      description: 'My entire desktop setup',
-      link: 'https://athaurian.github.io/dotfiles/',
-      url: 'athaurian/dotfiles',
-      icon: dotfilesIcon,
-      shot: dotfilesShot,
-    },
-    {
-      label: 'grafit',
-      description: 'A browser-local study navigator for Fasilkom UI courses',
-      link: 'https://athaurian.github.io/grafit/',
-      url: 'athaurian/grafit',
-      icon: grafitIcon,
-      shot: grafitShot,
-    },
-    {
-      label: '404found',
-      description: 'A Lost & Found web app for Fasilkom UI students',
-      link: 'https://athaurian.github.io/404found/',
-      url: 'athaurian/404found',
-      icon: found404Icon,
-      shot: found404Shot,
-    },
-    {
-      label: 'calibre-calpdf',
-      description: 'A Calibre interface plugin for the calpdf toolkit',
-      link: 'https://github.com/athaurian/calibre-calpdf',
-      url: 'athaurian/calibre-calpdf',
-      icon: calibreCalpdfIcon,
-      shot: calibreCalpdfShot,
-    },
-    {
-      label: 'calpdf',
-      description: 'A simple PDF toolkit to run alongside Calibre',
-      link: 'https://athaurian.github.io/calpdf/',
-      url: 'athaurian/calpdf',
-      icon: calpdfIcon,
-    },
-    {
-      label: 'forge',
-      description: 'My Arch Linux package repository',
-      link: 'https://github.com/athaurian/forge',
-      url: 'athaurian/forge',
-      icon: forgeIcon,
-    },
-    {
-      label: 'session-manager',
-      description: 'Save and restore a Sway or i3 desktop session',
-      link: 'https://github.com/athaurian/session-manager',
-      url: 'athaurian/session-manager',
-      icon: sessionManagerIcon,
-    },
-    {
-      label: 'clipboard-picker',
-      description: 'A clipboard history picker for Wayland',
-      link: 'https://github.com/athaurian/clipboard-picker',
-      url: 'athaurian/clipboard-picker',
-      icon: clipboardPickerIcon,
-    },
-  ]
+const projects = [
+  {
+    label: "dotfiles",
+    description: "My entire desktop setup",
+    link: "https://athaurian.github.io/dotfiles/",
+    url: "athaurian/dotfiles",
+    icon: dotfilesIcon,
+    shot: dotfilesShot,
+  },
+  {
+    label: "grafit",
+    description: "A browser-local study navigator for Fasilkom UI courses",
+    link: "https://athaurian.github.io/grafit/",
+    url: "athaurian/grafit",
+    icon: grafitIcon,
+    shot: grafitShot,
+  },
+  {
+    label: "404found",
+    description: "A Lost & Found web app for Fasilkom UI students",
+    link: "https://athaurian.github.io/404found/",
+    url: "athaurian/404found",
+    icon: found404Icon,
+    shot: found404Shot,
+  },
+  {
+    label: "calibre-calpdf",
+    description: "A Calibre interface plugin for the calpdf toolkit",
+    link: "https://github.com/athaurian/calibre-calpdf",
+    url: "athaurian/calibre-calpdf",
+    icon: calibreCalpdfIcon,
+    shot: calibreCalpdfShot,
+  },
+  {
+    label: "calpdf",
+    description: "A simple PDF toolkit to run alongside Calibre",
+    link: "https://athaurian.github.io/calpdf/",
+    url: "athaurian/calpdf",
+    icon: calpdfIcon,
+  },
+  {
+    label: "forge",
+    description: "My Arch Linux package repository",
+    link: "https://github.com/athaurian/forge",
+    url: "athaurian/forge",
+    icon: forgeIcon,
+  },
+  {
+    label: "session-manager",
+    description: "Save and restore a Sway or i3 desktop session",
+    link: "https://github.com/athaurian/session-manager",
+    url: "athaurian/session-manager",
+    icon: sessionManagerIcon,
+  },
+  {
+    label: "clipboard-picker",
+    description: "A clipboard history picker for Wayland",
+    link: "https://github.com/athaurian/clipboard-picker",
+    url: "athaurian/clipboard-picker",
+    icon: clipboardPickerIcon,
+  },
+];
 </script>
 
 <main class="projects-page">

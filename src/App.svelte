@@ -1,45 +1,45 @@
 <script>
-  import { onMount } from 'svelte'
-  import About from './About.svelte'
-  import Home from './Home.svelte'
-  import PageBar from './PageBar.svelte'
-  import Projects from './Projects.svelte'
-  import { formatTitle, pages, siteName } from './pages'
-  import { routeFromPath } from './route'
+import { onMount } from "svelte";
+import About from "./About.svelte";
+import Home from "./Home.svelte";
+import PageBar from "./PageBar.svelte";
+import Projects from "./Projects.svelte";
+import { formatTitle, pages, siteName } from "./pages";
+import { routeFromPath } from "./route";
 
-  const route = routeFromPath(window.location.pathname)
+const route = routeFromPath(window.location.pathname);
 
-  onMount(() => {
-    if (route.name === 'home') {
-      document.title = siteName
-    } else {
-      document.title = formatTitle(pages[route.name]?.title ?? pages.missing.title)
+onMount(() => {
+  if (route.name === "home") {
+    document.title = siteName;
+  } else {
+    document.title = formatTitle(pages[route.name]?.title ?? pages.missing.title);
+  }
+
+  // Prefetch both wallpapers while idle so a system theme change does not pop in.
+  const prefetched = [];
+  const prefetchWallpapers = () => {
+    for (const src of ["/wallpaper-light.webp", "/wallpaper-dark.webp"]) {
+      const image = new Image();
+      image.src = src;
+      prefetched.push(image);
     }
+  };
 
-    // Prefetch both wallpapers while idle so a system theme change does not pop in.
-    const prefetched = []
-    const prefetchWallpapers = () => {
-      for (const src of ['/wallpaper-light.webp', '/wallpaper-dark.webp']) {
-        const image = new Image()
-        image.src = src
-        prefetched.push(image)
-      }
-    }
+  let cancelPrefetch;
+  if ("requestIdleCallback" in window) {
+    const idleId = window.requestIdleCallback(prefetchWallpapers, { timeout: 2500 });
+    cancelPrefetch = () => window.cancelIdleCallback(idleId);
+  } else {
+    const timeoutId = setTimeout(prefetchWallpapers, 1200);
+    cancelPrefetch = () => clearTimeout(timeoutId);
+  }
 
-    let cancelPrefetch
-    if ('requestIdleCallback' in window) {
-      const idleId = window.requestIdleCallback(prefetchWallpapers, { timeout: 2500 })
-      cancelPrefetch = () => window.cancelIdleCallback(idleId)
-    } else {
-      const timeoutId = setTimeout(prefetchWallpapers, 1200)
-      cancelPrefetch = () => clearTimeout(timeoutId)
-    }
-
-    return () => {
-      cancelPrefetch()
-      prefetched.length = 0
-    }
-  })
+  return () => {
+    cancelPrefetch();
+    prefetched.length = 0;
+  };
+});
 </script>
 
 <div class="backdrop" aria-hidden="true"></div>

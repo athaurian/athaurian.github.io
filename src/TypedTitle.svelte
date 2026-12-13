@@ -1,28 +1,28 @@
 <!-- Types the name on mount, then blinks the cursor. -->
 <script>
-  import { onMount } from 'svelte'
+import { onMount } from "svelte";
 
-  let { pseudonym } = $props()
+let { pseudonym } = $props();
 
-  let typed = $state('')
-  const done = $derived(typed === pseudonym)
+let typed = $state("");
+const done = $derived(typed === pseudonym);
 
-  onMount(() => {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
-    if (reduced.matches) {
-      typed = pseudonym
-      return
-    }
-    let i = 0
-    let timer
-    const tick = () => {
-      i++
-      typed = pseudonym.slice(0, i)
-      if (i < pseudonym.length) timer = setTimeout(tick, 40 + Math.random() * 160)
-    }
-    timer = setTimeout(tick, 300)
-    return () => clearTimeout(timer)
-  })
+onMount(() => {
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+  if (reduced.matches) {
+    typed = pseudonym;
+    return;
+  }
+  let i = 0;
+  let timer;
+  const tick = () => {
+    i++;
+    typed = pseudonym.slice(0, i);
+    if (i < pseudonym.length) timer = setTimeout(tick, 40 + Math.random() * 160);
+  };
+  timer = setTimeout(tick, 300);
+  return () => clearTimeout(timer);
+});
 </script>
 
 <h1 id="home-title" class="site-name" aria-label={pseudonym}>{typed}<span class="cursor" class:blink={done} aria-hidden="true">_</span></h1>

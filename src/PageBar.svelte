@@ -1,8 +1,8 @@
 <!-- Top bar for pages that stand on their own, without the identity rail. -->
 <script>
-  import { routes } from './pages'
+import { routes } from "./pages";
 
-  let { current } = $props()
+let { current } = $props();
 </script>
 
 <header class="page-bar">

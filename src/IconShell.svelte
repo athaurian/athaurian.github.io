@@ -1,6 +1,6 @@
 <!-- Shared decorative SVG wrapper for the brand marks. -->
 <script>
-  let { size, viewBox, children } = $props()
+let { size, viewBox, children } = $props();
 </script>
 
 <svg

@@ -11,7 +11,7 @@
   --color-logo: #b8860b;
 }
 
-[data-theme='dark'] {
+[data-theme="dark"] {
   color-scheme: dark;
   --color-bg: #050505;
   --color-text-primary: #cccccc;
