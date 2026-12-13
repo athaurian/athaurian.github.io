@@ -1,7 +1,7 @@
 :root {
-  --font-serif: 'Merriweather', Georgia, serif;
+  --font-serif: "Merriweather", Georgia, serif;
   --font-family: var(--font-serif);
-  --font-ui: 'Geist', system-ui, sans-serif;
+  --font-ui: "Geist", system-ui, sans-serif;
   --font-weight-normal: 400;
   --font-weight-medium: 500;
   --font-weight-bold: 700;
@@ -26,12 +26,12 @@
   --avatar-size: 5rem;
   --focus-width: 2px;
   /* Blur is baked in (16px light, 26px dark). Sharp originals are in wallpapers/. */
-  --wallpaper: url('/wallpaper-light.webp');
+  --wallpaper: url("/wallpaper-light.webp");
   --wallpaper-scrim: rgb(243 239 236 / 0.66);
 }
 
-[data-theme='dark'] {
-  --wallpaper: url('/wallpaper-dark.webp');
+[data-theme="dark"] {
+  --wallpaper: url("/wallpaper-dark.webp");
   --wallpaper-scrim: rgb(5 5 5 / 0.82);
 }
 
@@ -42,6 +42,7 @@
 html {
   scroll-behavior: smooth;
   overflow-x: hidden;
+  /* biome-ignore lint/suspicious/noDuplicateProperties: clip is the modern value, hidden is the fallback */
   overflow-x: clip;
 }
 
@@ -49,6 +50,7 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
+  /* biome-ignore lint/suspicious/noDuplicateProperties: dvh is the modern value, vh is the fallback */
   min-height: 100dvh;
   background-color: var(--color-bg);
   color: var(--color-text-primary);
@@ -56,7 +58,9 @@ body {
   font-size: var(--font-size-body);
   font-weight: var(--font-weight-normal);
   line-height: var(--line-height);
-  transition: background-color 160ms ease, color 160ms ease;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
 }
 
 .backdrop {
@@ -73,7 +77,7 @@ body {
 }
 
 .backdrop::after {
-  content: '';
+  content: "";
   position: absolute;
   inset: 0;
   background: var(--wallpaper-scrim);
@@ -91,6 +95,7 @@ button {
   width: 100%;
   max-width: var(--shell-width);
   min-height: 100vh;
+  /* biome-ignore lint/suspicious/noDuplicateProperties: dvh is the modern value, vh is the fallback */
   min-height: 100dvh;
   margin-inline: auto;
   padding: var(--space-6) var(--space-5);
@@ -121,7 +126,7 @@ button {
 }
 
 .split::before {
-  content: '';
+  content: "";
   position: absolute;
   inset-block: var(--space-5);
   left: 50%;
@@ -349,8 +354,6 @@ p {
   color: var(--color-text-dim);
 }
 
-
-
 .site-nav {
   display: flex;
   gap: var(--space-4);
@@ -363,7 +366,7 @@ p {
   text-decoration: none;
 }
 
-.site-nav a[aria-current='page'] {
+.site-nav a[aria-current="page"] {
   color: var(--color-text-primary);
 }
 
@@ -474,8 +477,8 @@ ol {
 }
 
 /* Brighten the rim in dark mode. Light mode already reads clearly. */
-[data-theme='dark'] .page-bar-home:hover .page-bar-avatar-frame,
-[data-theme='dark'] .page-bar-home:focus-visible .page-bar-avatar-frame {
+[data-theme="dark"] .page-bar-home:hover .page-bar-avatar-frame,
+[data-theme="dark"] .page-bar-home:focus-visible .page-bar-avatar-frame {
   background-color: var(--color-text-primary);
 }
 
@@ -503,7 +506,7 @@ ol {
 }
 
 /* Use a lighter underline in dark mode because full strength reads too heavy. */
-[data-theme='dark'] :is(.page-note, .prose) a {
+[data-theme="dark"] :is(.page-note, .prose) a {
   text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
 }
 

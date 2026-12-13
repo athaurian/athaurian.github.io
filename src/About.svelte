@@ -1,18 +1,15 @@
 <!-- About page. Edit the copy below. -->
 <script>
-  import PageBar from './PageBar.svelte'
-  import { stackGroups } from './tools.js'
-  import UiMark from './UiMark.svelte'
+import PageBar from "./PageBar.svelte";
+import { stackGroups } from "./tools.js";
+import UiMark from "./UiMark.svelte";
 
-  const updated = new Date(`${__BUILD_DATE__}T00:00:00Z`).toLocaleDateString(
-    'en-US',
-    {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-      timeZone: 'UTC',
-    },
-  )
+const updated = new Date(`${__BUILD_DATE__}T00:00:00Z`).toLocaleDateString("en-US", {
+  year: "numeric",
+  month: "long",
+  day: "numeric",
+  timeZone: "UTC",
+});
 </script>
 
 <main class="reader">

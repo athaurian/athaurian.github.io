@@ -1,65 +1,64 @@
 <!-- Identity rail for the homepage. -->
 <script>
-  import { Check, Mail } from '@lucide/svelte'
-  import DiscordMark from './DiscordMark.svelte'
-  import GithubMark from './GithubMark.svelte'
-  import LinkedInMark from './LinkedInMark.svelte'
-  import NowPlaying from './NowPlaying.svelte'
-  import TypedTitle from './TypedTitle.svelte'
-  import UiMark from './UiMark.svelte'
-  import XMark from './XMark.svelte'
+import { Check, Mail } from "@lucide/svelte";
+import DiscordMark from "./DiscordMark.svelte";
+import GithubMark from "./GithubMark.svelte";
+import LinkedInMark from "./LinkedInMark.svelte";
+import NowPlaying from "./NowPlaying.svelte";
+import TypedTitle from "./TypedTitle.svelte";
+import UiMark from "./UiMark.svelte";
+import XMark from "./XMark.svelte";
 
-  const pseudonym = 'athaurian'
-  const discordUsername = 'athaurian'
+const pseudonym = "athaurian";
+const discordUsername = "athaurian";
 
-  let copied = false
-  let copyTimer
+let copied = false;
+let copyTimer;
 
-  async function copyText(text) {
-    try {
-      await navigator.clipboard.writeText(text)
-      copied = true
-      clearTimeout(copyTimer)
-      copyTimer = setTimeout(() => (copied = false), 1600)
-    } catch {
-      // Clipboard access can be blocked. Leave the tooltip unchanged.
-    }
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    copied = true;
+    clearTimeout(copyTimer);
+    copyTimer = setTimeout(() => (copied = false), 1600);
+  } catch {
+    // Clipboard access can be blocked. Leave the tooltip unchanged.
   }
+}
 
-  const socials = [
-    {
-      label: 'GitHub',
-      link: 'https://github.com/athaurian',
-      subtext: 'Spaghetti code',
-      icon: GithubMark,
-    },
-    {
-      label: 'LinkedIn',
-      link: 'https://www.linkedin.com/in/athaurian/',
-      subtext: 'The professional one',
-      icon: LinkedInMark,
-    },
-    {
-      label: 'Twitter',
-      link: 'https://twitter.com/athaurian',
-      subtext: 'The rebrand to X was a mistake',
-      icon: XMark,
-    },
-    {
-      label: 'Discord',
-      link: null,
-      subtext: discordUsername,
-      copy: discordUsername,
-      icon: DiscordMark,
-    },
-    {
-      label: 'Email',
-      link: 'mailto:athaurian@duck.com',
-      subtext: 'Best way to reach me',
-      icon: Mail,
-    },
-  ]
-
+const socials = [
+  {
+    label: "GitHub",
+    link: "https://github.com/athaurian",
+    subtext: "Spaghetti code",
+    icon: GithubMark,
+  },
+  {
+    label: "LinkedIn",
+    link: "https://www.linkedin.com/in/athaurian/",
+    subtext: "The professional one",
+    icon: LinkedInMark,
+  },
+  {
+    label: "Twitter",
+    link: "https://twitter.com/athaurian",
+    subtext: "The rebrand to X was a mistake",
+    icon: XMark,
+  },
+  {
+    label: "Discord",
+    link: null,
+    subtext: discordUsername,
+    copy: discordUsername,
+    icon: DiscordMark,
+  },
+  {
+    label: "Email",
+    link: "mailto:athaurian@duck.com",
+    subtext: "Best way to reach me",
+    icon: Mail,
+  },
+];
 </script>
 
 <aside id="home" class="identity" aria-labelledby="home-title">

@@ -34,11 +34,11 @@ npm run preview  # preview the production build locally
 
 ### Wallpapers
 
-| Asset                         | Role                                                         |
-| :---------------------------- | :----------------------------------------------------------- |
-| `public/wallpaper-light.webp` | Light-theme background with a 16 px blur baked in.           |
-| `public/wallpaper-dark.webp`  | Dark-theme background with a 26 px blur baked in.            |
-| `wallpapers/`                 | Sharp originals of the two backgrounds.                      |
+| Asset                         | Role                                               |
+| :---------------------------- | :------------------------------------------------- |
+| `public/wallpaper-light.webp` | Light-theme background with a 16 px blur baked in. |
+| `public/wallpaper-dark.webp`  | Dark-theme background with a 26 px blur baked in.  |
+| `wallpapers/`                 | Sharp originals of the two backgrounds.            |
 
 - **Change a background:** Regenerate its blurred derivative in `public/`.
 - **Add an original:** Place the file in `wallpapers/`.

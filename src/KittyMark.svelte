@@ -1,7 +1,7 @@
 <script>
-  import IconShell from './IconShell.svelte'
+import IconShell from "./IconShell.svelte";
 
-  let { size = 17 } = $props()
+let { size = 17 } = $props();
 </script>
 
 <IconShell {size} viewBox="0 0 240 240">
