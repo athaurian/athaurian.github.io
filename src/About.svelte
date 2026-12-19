@@ -40,7 +40,7 @@ const updated = new Date(`${__BUILD_DATE__}T00:00:00Z`).toLocaleDateString("en-U
       the time), running short distances just to get moving after hours of
       sitting, and reading fiction almost at random.
     </p>
-    <p>HMU if we have anything in common :D</p>
+    <p>HMU if we have anything in common. :D</p>
     <h2>My stuff</h2>
     <p>
       I've collected my projects on the <a href="/projects/">Projects page</a>.
