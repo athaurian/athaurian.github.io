@@ -1,24 +1,36 @@
-/* Single source for the theme palette. index.html inlines this at build time. */
+/* Single source for the theme palette. index.html inlines this at build time.
+   The neutral ramp mirrors the shared documentation theme (docs-theme). */
 :root {
   color-scheme: light;
   --color-bg: #f3efec;
-  --color-text-primary: #292929;
-  --color-text-secondary: #414141;
-  --color-text-dim: #565656;
-  --color-link-hover: #1d1d1d;
-  --color-divider: #dcd1bf;
+  --color-text-primary: #303030;
+  --color-text-secondary: #474747;
+  --color-text-dim: #676767;
+  --color-link-hover: #111111;
+  --color-divider: #d8cdbc;
   --color-institution: #553c00;
   --color-logo: #b8860b;
+  --color-shadow: rgb(0 0 0 / 18%);
+  /* Blur is baked in (16px light, 26px dark). */
+  --wallpaper: url("/wallpaper-light.webp");
+  --wallpaper-scrim: rgb(243 239 236 / 0.66);
+  /* Temporarily disabled. Set to 1 to bring the wallpaper back. */
+  --wallpaper-opacity: 0;
+  --watermark-opacity: 0.9;
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
   --color-bg: #050505;
-  --color-text-primary: #cccccc;
-  --color-text-secondary: #ababab;
-  --color-text-dim: #909090;
-  --color-link-hover: #dbdbdb;
-  --color-divider: #252525;
+  --color-text-primary: #d4d4d4;
+  --color-text-secondary: #b3b3b3;
+  --color-text-dim: #8a8a8a;
+  --color-link-hover: #ffffff;
+  --color-divider: #222222;
   --color-institution: #d6a53b;
   --color-logo: #f4bc45;
+  --color-shadow: rgb(0 0 0 / 55%);
+  --wallpaper: url("/wallpaper-dark.webp");
+  --wallpaper-scrim: rgb(5 5 5 / 0.82);
+  --watermark-opacity: 0.42;
 }
