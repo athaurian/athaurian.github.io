@@ -1,6 +1,7 @@
 <!-- Projects page. Edit the list below. -->
 <script lang="ts">
 import { ArrowUpRight, ChevronDown } from "@lucide/svelte";
+import { onMount } from "svelte";
 import found404Icon from "./assets/projects/404found.svg?raw";
 import calibreCalpdfIcon from "./assets/projects/calibre-calpdf.svg?raw";
 import calpdfIcon from "./assets/projects/calpdf.svg?raw";
@@ -111,6 +112,17 @@ type ProjectWithShot = Project & { shot: string };
 const visibleProjects = projects.filter((project): project is ProjectWithShot =>
   Boolean(project.shot),
 );
+
+// A popover anchored to a row stops making sense once the row scrolls away.
+onMount(() => {
+  const dismiss = () => {
+    for (const popover of document.querySelectorAll<HTMLElement>(".project-popover:popover-open")) {
+      popover.hidePopover();
+    }
+  };
+  window.addEventListener("scroll", dismiss, { capture: true, passive: true });
+  return () => window.removeEventListener("scroll", dismiss, { capture: true });
+});
 </script>
 
 <main class="projects-page">
