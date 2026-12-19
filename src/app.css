@@ -1010,7 +1010,7 @@ ol {
 @media (max-width: 40rem) {
   .project-row {
     grid-template-columns: 1fr;
-    gap: var(--space-3);
+    gap: var(--space-5);
   }
 
   .project-media {
