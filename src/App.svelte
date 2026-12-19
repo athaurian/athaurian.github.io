@@ -44,6 +44,12 @@ onMount(() => {
 </script>
 
 <div class="backdrop" aria-hidden="true"></div>
+<div class="watermarks" aria-hidden="true">
+  <span class="watermark watermark--tl"></span>
+  <span class="watermark watermark--tr"></span>
+  <span class="watermark watermark--bl"></span>
+  <span class="watermark watermark--br"></span>
+</div>
 <div class="content">
   {#if route.name === 'home'}
     <Home />

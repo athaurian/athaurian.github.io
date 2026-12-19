@@ -65,6 +65,7 @@ body {
   background-position: center;
   background-size: cover;
   background-repeat: no-repeat;
+  opacity: var(--wallpaper-opacity, 1);
   pointer-events: none;
 }
 
@@ -73,6 +74,179 @@ body {
   position: absolute;
   inset: 0;
   background: var(--wallpaper-scrim);
+}
+
+/* Wallpaper accents: masked corner patches that keep the art out of the reading column.
+   Switch the treatment with data-watermark on <html>: quad, soft, or corner. */
+.watermarks {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  /* Show the art only in the gutters beside the content column, fading out before it.
+     --shell-width is the same column width .content uses. */
+  --side-space: max(0rem, calc((100% - var(--shell-width)) / 2));
+  --gutter-fade: 3rem;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    black 0,
+    black calc(var(--side-space) - var(--gutter-fade)),
+    transparent var(--side-space),
+    transparent calc(100% - var(--side-space)),
+    black calc(100% - var(--side-space) + var(--gutter-fade)),
+    black 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    black 0,
+    black calc(var(--side-space) - var(--gutter-fade)),
+    transparent var(--side-space),
+    transparent calc(100% - var(--side-space)),
+    black calc(100% - var(--side-space) + var(--gutter-fade)),
+    black 100%
+  );
+}
+
+.watermark {
+  position: absolute;
+  width: clamp(18rem, 34vw, 32rem);
+  height: clamp(12rem, 22vw, 22rem);
+  background-image: var(--wallpaper);
+  /* Zoomed so each corner shows a different, more detailed crop. */
+  background-size: 200%;
+  opacity: var(--watermark-opacity);
+  -webkit-mask-image: radial-gradient(
+    ellipse 80% 90% at var(--mask-x) var(--mask-y),
+    black 10%,
+    transparent 72%
+  );
+  mask-image: radial-gradient(
+    ellipse 80% 90% at var(--mask-x) var(--mask-y),
+    black 10%,
+    transparent 72%
+  );
+}
+
+.watermark--tl {
+  top: 0;
+  left: 0;
+  --mask-x: 0%;
+  --mask-y: 0%;
+  background-position: 35% 35%;
+}
+
+.watermark--tr {
+  top: 0;
+  right: 0;
+  --mask-x: 100%;
+  --mask-y: 0%;
+  background-position: 65% 35%;
+}
+
+.watermark--bl {
+  bottom: 0;
+  left: 0;
+  --mask-x: 0%;
+  --mask-y: 100%;
+  background-position: 35% 65%;
+}
+
+.watermark--br {
+  right: 0;
+  bottom: 0;
+  --mask-x: 100%;
+  --mask-y: 100%;
+  background-position: 65% 65%;
+}
+
+/* Soft treatment: extra blur and a longer fade before the patch reaches content. */
+html[data-watermark="soft"] .watermark {
+  opacity: calc(var(--watermark-opacity) * 1.25);
+  filter: blur(4px);
+  -webkit-mask-image: radial-gradient(
+    ellipse 90% 110% at var(--mask-x) var(--mask-y),
+    black 0%,
+    rgb(0 0 0 / 0.5) 40%,
+    transparent 85%
+  );
+  mask-image: radial-gradient(
+    ellipse 90% 110% at var(--mask-x) var(--mask-y),
+    black 0%,
+    rgb(0 0 0 / 0.5) 40%,
+    transparent 85%
+  );
+}
+
+/* Single corner, the earlier treatment, kept for comparison. */
+html[data-watermark="corner"] .watermark:not(.watermark--br) {
+  display: none;
+}
+
+/* Center treatment: one continuous field instead of per-corner ellipses. The
+   suppression is strongest at the center and weakens with distance, so the art
+   only appears toward the edges. The gutter mask on .watermarks still keeps it
+   out of the content column. */
+html[data-watermark="center"] .watermark {
+  display: none;
+}
+
+html[data-watermark="center"] .watermarks::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--wallpaper) center / cover no-repeat;
+  opacity: var(--watermark-opacity);
+  -webkit-mask-image: radial-gradient(
+    ellipse 70% 60% at 50% 50%,
+    transparent 25%,
+    rgb(0 0 0 / 0.4) 60%,
+    black 100%
+  );
+  mask-image: radial-gradient(
+    ellipse 70% 60% at 50% 50%,
+    transparent 25%,
+    rgb(0 0 0 / 0.4) 60%,
+    black 100%
+  );
+}
+
+/* Ellipse treatment: the protected area is one large ellipse, with no rectangular
+   gutter cut. It reads softer than the center mode, but a full-height column is
+   not fully covered, so the wallpaper reaches nearer the page bar. */
+html[data-watermark="ellipse"] .watermark {
+  display: none;
+}
+
+html[data-watermark="ellipse"] .watermarks {
+  --gutter-fade: 6rem;
+}
+
+html[data-watermark="ellipse"] .watermarks::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--wallpaper) center / cover no-repeat;
+  opacity: calc(var(--watermark-opacity) * 0.65);
+  /* Eased multi-stop ramp. The last stop sits past the farthest corner, so the
+     gradient never plateaus inside the viewport and no contour forms. */
+  -webkit-mask-image: radial-gradient(
+    ellipse 55% 75% at 50% 50%,
+    transparent 20%,
+    rgb(0 0 0 / 0.03) 35%,
+    rgb(0 0 0 / 0.1) 50%,
+    rgb(0 0 0 / 0.24) 70%,
+    rgb(0 0 0 / 0.45) 90%,
+    rgb(0 0 0 / 0.68) 115%
+  );
+  mask-image: radial-gradient(
+    ellipse 55% 75% at 50% 50%,
+    transparent 20%,
+    rgb(0 0 0 / 0.03) 35%,
+    rgb(0 0 0 / 0.1) 50%,
+    rgb(0 0 0 / 0.24) 70%,
+    rgb(0 0 0 / 0.45) 90%,
+    rgb(0 0 0 / 0.68) 115%
+  );
 }
 
 button {
