@@ -837,19 +837,24 @@ ol {
 }
 
 .project-row h2 {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
   margin: 0;
   font-family: var(--font-serif);
   font-size: var(--font-size-heading);
   font-weight: var(--font-weight-medium);
   line-height: 1.4;
+}
+
+.project-title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: inherit;
+  text-decoration: none;
   transition: color 160ms ease;
 }
 
-.project-row:hover h2,
-.project-row:focus-visible h2 {
+.project-title:hover,
+.project-title:focus-visible {
   color: var(--color-link-hover);
 }
 
@@ -875,8 +880,8 @@ ol {
     transform 160ms ease;
 }
 
-.project-row:hover .project-arrow,
-.project-row:focus-visible .project-arrow {
+.project-title:hover .project-arrow,
+.project-title:focus-visible .project-arrow {
   opacity: 1;
   transform: none;
 }
@@ -885,11 +890,128 @@ ol {
   margin-top: var(--space-1);
 }
 
+.project-chevron {
+  display: inline-block;
+  /* Match the tech stack icons and their icon-to-label gap. */
+  width: 0.95em;
+  height: 0.95em;
+  margin-left: 0.35em;
+  vertical-align: -0.08em;
+  transition: transform 180ms ease;
+}
+
+.project-row:has(.project-popover:popover-open) .project-chevron {
+  transform: rotate(180deg);
+}
+
+/* Details panel in the top layer, so opening it never shifts the row. */
+.project-popover {
+  max-width: min(32rem, calc(100vw - 2 * var(--space-4)));
+  padding: var(--space-4);
+  border: 1px solid var(--color-divider);
+  background: var(--color-bg);
+  box-shadow: 0 1.5rem 3rem var(--color-shadow);
+  transform-origin: top left;
+  opacity: 0;
+  translate: 0 -0.25rem;
+  scale: 0.97;
+  /* Exit: quick and immediate. Enter uses the transition on :popover-open. */
+  transition:
+    opacity 120ms ease-in,
+    translate 120ms ease-in,
+    scale 120ms ease-in,
+    display 120ms allow-discrete,
+    overlay 120ms allow-discrete;
+}
+
+.project-popover:popover-open {
+  opacity: 1;
+  translate: 0;
+  scale: 1;
+  transition:
+    opacity 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    translate 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    scale 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    display 180ms allow-discrete,
+    overlay 180ms allow-discrete;
+}
+
+@starting-style {
+  .project-popover:popover-open {
+    opacity: 0;
+    translate: 0 -0.25rem;
+    scale: 0.97;
+  }
+}
+
+/* Anchor under the summary where anchor positioning is supported, centered otherwise. */
+@supports (anchor-name: --project-details) {
+  .project-popover {
+    position: fixed;
+    inset: auto;
+    top: anchor(bottom);
+    left: anchor(left);
+    margin: var(--space-2) 0 0;
+    position-try-fallbacks: flip-inline, flip-block;
+  }
+}
+
+.project-popover .project-description {
+  margin: 0;
+}
+
+/* Dim the site behind the open details card. Clicking the backdrop dismisses it. */
+.project-popover::backdrop {
+  background-color: transparent;
+  /* The dim fades out a little slower than the card so it never outlives it. */
+  transition:
+    background-color 200ms ease,
+    display 200ms allow-discrete,
+    overlay 200ms allow-discrete;
+}
+
+.project-popover:popover-open::backdrop {
+  background-color: rgb(0 0 0 / 0.12);
+  transition:
+    background-color 150ms ease,
+    display 150ms allow-discrete,
+    overlay 150ms allow-discrete;
+}
+
+[data-theme="dark"] .project-popover:popover-open::backdrop {
+  background-color: rgb(0 0 0 / 0.35);
+}
+
+@starting-style {
+  .project-popover:popover-open::backdrop {
+    background-color: transparent;
+  }
+}
+
 .project-description {
   max-width: 58ch;
-  margin: var(--space-1) 0 0;
+  margin: var(--space-2) 0 0;
   color: var(--color-text-secondary);
   font-size: var(--font-size-small);
+}
+
+.project-summary {
+  display: inline;
+  max-width: 58ch;
+  margin: var(--space-1) 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: var(--font-size-small);
+  text-align: left;
+  cursor: pointer;
+  transition: color 160ms ease;
+}
+
+.project-summary:hover {
+  color: var(--color-link-hover);
 }
 
 .project-stack {
@@ -1046,7 +1168,7 @@ a:focus-visible {
 }
 
 /* Tall viewports turn the side gutters into long, uniform rails, so dim the field there. */
-@media (max-aspect-ratio: 3/4) {
+@media (max-aspect-ratio: 3 / 4) {
   :root {
     --watermark-portrait-scale: 0.6;
   }
@@ -1185,6 +1307,9 @@ html[data-nav-direction="back"]::view-transition-new(page) {
   .connect-links .connect-static,
   .connect-links button,
   .project-preview,
+  .project-popover,
+  .project-popover::backdrop,
+  .project-chevron,
   .page-bar-avatar-frame {
     transition: none;
   }
