@@ -627,49 +627,37 @@ ol {
 }
 
 /* --- Projects page --- */
-.project-gallery {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(25rem, 100%), 1fr));
-  gap: var(--space-5);
+.project-count {
+  color: var(--color-text-dim);
+  font-family: var(--font-ui);
+  font-size: 0.5em;
+  font-weight: var(--font-weight-medium);
+  vertical-align: middle;
 }
 
-.project-card {
+.project-list {
   display: flex;
   flex-direction: column;
-  overflow: hidden;
-  padding: 0;
-  border: 1px solid var(--color-divider);
-  border-radius: 4px;
+  border-bottom: 1px solid var(--color-divider);
+}
+
+.project-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(9rem, 22%, 15rem);
+  align-items: center;
+  gap: var(--space-5);
+  padding-block: var(--space-4);
+  border-top: 1px solid var(--color-divider);
   color: inherit;
   font-family: var(--font-ui);
   text-decoration: none;
-  transition: border-color 160ms ease;
 }
 
-.project-card:hover {
-  border-color: var(--color-text-dim);
+.project-copy {
+  min-width: 0;
 }
 
-.project-media {
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-  border-bottom: 1px solid var(--color-divider);
-  background: var(--color-divider);
-}
-
-.project-media img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: top;
-}
-
-.project-body {
-  padding: var(--space-4);
-}
-
-.project-card h2 {
+.project-row h2 {
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -681,7 +669,8 @@ ol {
   transition: color 160ms ease;
 }
 
-.project-card:hover h2 {
+.project-row:hover h2,
+.project-row:focus-visible h2 {
   color: var(--color-link-hover);
 }
 
@@ -697,14 +686,158 @@ ol {
   height: 1em;
 }
 
-.project-card .item-meta {
+.project-arrow {
+  flex: none;
+  color: var(--color-text-dim);
+  opacity: 0;
+  transform: translate(-0.3em, 0.3em);
+  transition:
+    opacity 160ms ease,
+    transform 160ms ease;
+}
+
+.project-row:hover .project-arrow,
+.project-row:focus-visible .project-arrow {
+  opacity: 1;
+  transform: none;
+}
+
+.project-row .item-meta {
   margin-top: var(--space-1);
 }
 
 .project-description {
+  max-width: 58ch;
   margin: var(--space-1) 0 0;
   color: var(--color-text-secondary);
   font-size: var(--font-size-small);
+}
+
+.project-stack {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-dim);
+  font-size: var(--font-size-caption);
+  line-height: 1.4;
+}
+
+.project-tech {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+}
+
+.project-tech-icon {
+  display: inline-flex;
+}
+
+.project-tech-icon svg {
+  width: 0.95em;
+  height: 0.95em;
+  fill: currentColor;
+}
+
+.project-media {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  background: var(--color-divider);
+  outline: 2px solid transparent;
+  outline-offset: 0;
+  transition:
+    outline-color 160ms ease,
+    outline-offset 160ms ease;
+}
+
+.project-row:hover .project-media,
+.project-row:focus-visible .project-media {
+  outline-color: var(--color-divider);
+  outline-offset: 0.4rem;
+}
+
+.project-thumb {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+.project-preview {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  z-index: 20;
+  width: clamp(18rem, 36vw, 30rem);
+  aspect-ratio: 16 / 10;
+  border: 1px solid var(--color-divider);
+  background: var(--color-bg);
+  box-shadow: 0 1.5rem 3rem var(--color-shadow);
+  object-fit: cover;
+  object-position: top;
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  transform: translateY(-50%) translateX(0.5rem) scale(0.97);
+  transform-origin: right center;
+  transition:
+    opacity 180ms ease,
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 220ms;
+}
+
+.project-media:hover .project-preview {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(-50%) scale(1);
+  transition-delay: 90ms, 90ms, 0s;
+}
+
+@media (hover: none) {
+  .project-preview {
+    display: none;
+  }
+}
+
+.projects-more {
+  margin-top: var(--space-5);
+}
+
+.projects-more-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-secondary);
+  font-family: var(--font-ui);
+  font-size: var(--font-size-small);
+  text-decoration: none;
+  transition: color 160ms ease;
+}
+
+.projects-more-link:hover {
+  color: var(--color-link-hover);
+}
+
+.projects-more-link svg {
+  transition: transform 160ms ease;
+}
+
+.projects-more-link:hover svg {
+  transform: translate(0.15em, -0.15em);
+}
+
+@media (max-width: 40rem) {
+  .project-row {
+    grid-template-columns: 1fr;
+    gap: var(--space-3);
+  }
+
+  .project-media {
+    order: -1;
+    aspect-ratio: 16 / 9;
+  }
 }
 
 /* Announce state changes to screen readers without affecting layout. */
