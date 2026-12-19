@@ -10,6 +10,8 @@ const icons = { about: UserRound, projects: FolderGit2, writing: PenLine };
 <main class="split home">
   <Identity />
 
+  <div class="home-banner" aria-hidden="true"></div>
+
   <div class="links">
     <nav class="page-index" aria-label="Site">
       {#each routes as page}
