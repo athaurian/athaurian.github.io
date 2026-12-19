@@ -57,7 +57,7 @@ body {
 
 .backdrop {
   position: fixed;
-  /* Oversized to preserve the approved framing. */
+  /* Inset past the viewport so the cover image bleeds at the edges. */
   inset: -6rem;
   z-index: 0;
   background-color: var(--color-bg);
@@ -76,15 +76,15 @@ body {
   background: var(--wallpaper-scrim);
 }
 
-/* Wallpaper accents: masked corner patches that keep the art out of the reading column.
-   Switch the treatment with data-watermark on <html>: quad, soft, or corner. */
+/* Wallpaper accents, kept out of the reading column. Switch treatments with
+   data-watermark on <html>: ellipse, center, quad, soft, or corner. */
 .watermarks {
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  /* Show the art only in the gutters beside the content column, fading out before it.
-     --shell-width is the same column width .content uses. */
+  /* Show the art only in the gutters beside the content column.
+     --shell-width is the same width .content uses. */
   --side-space: max(0rem, calc((100% - var(--shell-width)) / 2));
   --gutter-fade: 3rem;
   -webkit-mask-image: linear-gradient(
@@ -159,7 +159,7 @@ body {
   background-position: 65% 65%;
 }
 
-/* Soft treatment: extra blur and a longer fade before the patch reaches content. */
+/* Soft treatment: slight blur and a longer fade. */
 html[data-watermark="soft"] .watermark {
   opacity: calc(var(--watermark-opacity) * 1.25 * var(--watermark-portrait-scale, 1));
   filter: blur(4px);
@@ -177,15 +177,13 @@ html[data-watermark="soft"] .watermark {
   );
 }
 
-/* Single corner, the earlier treatment, kept for comparison. */
+/* Earlier single-corner treatment, kept for comparison. */
 html[data-watermark="corner"] .watermark:not(.watermark--br) {
   display: none;
 }
 
-/* Center treatment: one continuous field instead of per-corner ellipses. The
-   suppression is strongest at the center and weakens with distance, so the art
-   only appears toward the edges. The gutter mask on .watermarks still keeps it
-   out of the content column. */
+/* Center treatment: suppression falls off from the middle, so the art grows
+   toward the edges. The gutter mask still protects the content column. */
 html[data-watermark="center"] .watermark {
   display: none;
 }
@@ -210,9 +208,8 @@ html[data-watermark="center"] .watermarks::before {
   );
 }
 
-/* Ellipse treatment: the protected area is one large ellipse, with no rectangular
-   gutter cut. It reads softer than the center mode, but a full-height column is
-   not fully covered, so the wallpaper reaches nearer the page bar. */
+/* Ellipse treatment: a large elliptical protected area with no rectangular
+   gutter cut. Softer than center, but the wallpaper reaches nearer the page bar. */
 html[data-watermark="ellipse"] .watermark {
   display: none;
 }
@@ -227,8 +224,8 @@ html[data-watermark="ellipse"] .watermarks::before {
   inset: 0;
   background: var(--wallpaper) center / cover no-repeat;
   opacity: calc(var(--watermark-opacity) * 0.65 * var(--watermark-portrait-scale, 1));
-  /* Eased multi-stop ramp. The last stop sits past the farthest corner, so the
-     gradient never plateaus inside the viewport and no contour forms. */
+  /* Eased ramp ending past the farthest corner, so it never plateaus in view
+     and no contour forms. */
   -webkit-mask-image: radial-gradient(
     ellipse 55% 75% at 50% 50%,
     transparent 20%,
@@ -275,12 +272,11 @@ button {
   padding-block: var(--space-5);
 }
 
-/* Center the home split while there is spare height. Auto margins collapse on overflow. */
+/* Center the home split in spare height. Auto margins collapse on overflow. */
 .home {
   margin-block: auto;
 }
 
-/* Use Geist for the home intro and panel copy. Keep headings in Merriweather. */
 .home .identity-inner,
 .home .links {
   font-family: var(--font-ui);
@@ -313,7 +309,7 @@ button {
   padding-inline-start: var(--spine-gutter);
 }
 
-/* Wallpaper strip shown only on narrow screens, where the watermark layer is masked away. */
+/* Wallpaper strip for narrow screens, where the watermark layer is masked away. */
 .home-banner {
   display: none;
 }
@@ -454,7 +450,7 @@ p {
   white-space: nowrap;
 }
 
-/* The inner block owns spacing and layout. The outer element is only the live region. */
+/* The inner block carries spacing and layout. The outer element is only the live region. */
 .now-playing-inner {
   display: flex;
   gap: var(--space-3);
@@ -570,7 +566,6 @@ ol {
   line-height: 1.35;
 }
 
-/* Multi-column grid for the Desktop tool group. */
 .item-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
@@ -642,7 +637,7 @@ ol {
   background-color: var(--color-text-dim);
 }
 
-/* Brighten the rim in dark mode. Light mode already reads clearly. */
+/* Brighten the rim in dark mode only. */
 [data-theme="dark"] .page-bar-home:hover .page-bar-avatar-frame,
 [data-theme="dark"] .page-bar-home:focus-visible .page-bar-avatar-frame {
   background-color: var(--color-text-primary);
@@ -1213,7 +1208,7 @@ a:focus-visible {
   }
 }
 
-/* Fade and slide only the page body. Leave the root snapshot still. */
+/* Fade and slide only the page body, not the root snapshot. */
 @view-transition {
   navigation: auto;
 }
@@ -1284,7 +1279,7 @@ html[data-nav-direction="back"]::view-transition-new(page) {
   mix-blend-mode: normal;
 }
 
-/* Hide the new root snapshot during page changes. The browser can capture it before the wallpaper paints. */
+/* Hide the new root snapshot, which the browser can capture before the wallpaper paints. */
 ::view-transition-new(root) {
   visibility: hidden;
 }
