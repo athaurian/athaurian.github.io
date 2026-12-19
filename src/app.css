@@ -25,14 +25,6 @@
   --spine-gutter: clamp(1rem, 2.5vw, 2rem);
   --avatar-size: 5rem;
   --focus-width: 2px;
-  /* Blur is baked in (16px light, 26px dark). Sharp originals are in wallpapers/. */
-  --wallpaper: url("/wallpaper-light.webp");
-  --wallpaper-scrim: rgb(243 239 236 / 0.66);
-}
-
-[data-theme="dark"] {
-  --wallpaper: url("/wallpaper-dark.webp");
-  --wallpaper-scrim: rgb(5 5 5 / 0.82);
 }
 
 * {
@@ -101,12 +93,7 @@ button {
   padding: var(--space-6) var(--space-5);
 }
 
-/* The projects gallery uses the whole viewport instead of the reading column. */
-.content-wide {
-  max-width: none;
-  padding-inline: clamp(var(--space-5), 4vw, 4rem);
-}
-
+/* Home: the identity rail beside the page index. */
 .split {
   position: relative;
   display: grid;

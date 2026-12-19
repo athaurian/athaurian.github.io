@@ -44,7 +44,7 @@ onMount(() => {
 </script>
 
 <div class="backdrop" aria-hidden="true"></div>
-<div class="content" class:content-wide={route.name === 'projects'}>
+<div class="content">
   {#if route.name === 'home'}
     <Home />
   {:else if route.name === 'about'}
