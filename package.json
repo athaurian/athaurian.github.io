@@ -10,7 +10,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "check": "svelte-check --tsconfig ./jsconfig.json",
+    "check": "svelte-check --tsconfig ./tsconfig.json",
     "build": "vite build",
     "preview": "vite preview",
     "format": "biome format --write .",

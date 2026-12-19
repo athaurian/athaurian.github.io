@@ -1,6 +1,7 @@
 <!-- Identity rail for the homepage. -->
-<script>
+<script lang="ts">
 import { Check, Mail } from "@lucide/svelte";
+import type { Component } from "svelte";
 import DiscordMark from "./DiscordMark.svelte";
 import GithubMark from "./GithubMark.svelte";
 import LinkedInMark from "./LinkedInMark.svelte";
@@ -12,10 +13,18 @@ import XMark from "./XMark.svelte";
 const pseudonym = "athaurian";
 const discordUsername = "athaurian";
 
-let copied = false;
-let copyTimer;
+interface Social {
+  label: string;
+  link: string | null;
+  subtext: string;
+  copy?: string;
+  icon: Component<{ size?: number }>;
+}
 
-async function copyText(text) {
+let copied = $state(false);
+let copyTimer: ReturnType<typeof setTimeout> | undefined;
+
+async function copyText(text: string) {
   try {
     await navigator.clipboard.writeText(text);
     copied = true;
@@ -26,7 +35,7 @@ async function copyText(text) {
   }
 }
 
-const socials = [
+const socials: Social[] = [
   {
     label: "GitHub",
     link: "https://github.com/athaurian",
@@ -95,7 +104,7 @@ const socials = [
               aria-label={tooltip}
               title={tooltip}
               data-copy={social.copy}
-              onclick={() => copyText(social.copy)}
+              onclick={() => social.copy && copyText(social.copy)}
             >
               {#if copied}
                 <Check size={18} />

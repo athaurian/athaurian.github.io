@@ -1,9 +1,11 @@
-// @ts-check
 // Paths are rewritten to the same shell at build time, so the page name is read from the URL.
-import { routes } from "./pages";
+import { type PageName, routes } from "./pages";
 
-/** @param {string} pathname */
-export function routeFromPath(pathname) {
+export interface RouteMatch {
+  name: PageName;
+}
+
+export function routeFromPath(pathname: string): RouteMatch {
   const path = pathname.replace(/\/+$/, "");
 
   if (path === "" || path === "/index.html") return { name: "home" };

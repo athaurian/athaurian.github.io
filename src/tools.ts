@@ -1,4 +1,4 @@
-// @ts-check
+import type { Component } from "svelte";
 import BashMark from "./BashMark.svelte";
 import CachyOSMark from "./CachyOSMark.svelte";
 import CMark from "./CMark.svelte";
@@ -23,7 +23,15 @@ import SwayMark from "./SwayMark.svelte";
 import TypeScriptMark from "./TypeScriptMark.svelte";
 import ViteMark from "./ViteMark.svelte";
 
-const tools = [
+export interface Tool {
+  label: string;
+  icon: Component<{ size?: number }>;
+  stack?: "Languages" | "Frameworks" | "Tools";
+  desktop?: number;
+  link?: string;
+}
+
+const tools: Tool[] = [
   { label: "C", icon: CMark, stack: "Languages" },
   { label: "Python", icon: PythonMark, stack: "Languages" },
   { label: "JavaScript", icon: JavaScriptMark, stack: "Languages" },
@@ -59,7 +67,12 @@ const desktopTools = tools
   .filter((tool) => tool.desktop)
   .sort((a, b) => (a.desktop ?? 0) - (b.desktop ?? 0));
 
-export const stackGroups = [
+export interface StackGroup {
+  label: string;
+  items: Tool[];
+}
+
+export const stackGroups: StackGroup[] = [
   ...["Languages", "Frameworks", "Tools"].map((label) => ({
     label,
     items: tools.filter((tool) => tool.stack === label),

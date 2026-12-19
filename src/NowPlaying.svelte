@@ -1,7 +1,46 @@
 <!-- Now playing line for the identity rail, fed by ListenBrainz. -->
-<script>
+<script lang="ts">
 import { CloudOff, History, Music, Repeat } from "@lucide/svelte";
 import { onMount } from "svelte";
+
+interface AdditionalInfo {
+  origin_url?: string;
+  duration_ms?: number | string;
+  duration?: number | string;
+}
+
+interface ListenMetadata {
+  artist_name?: string;
+  track_name?: string;
+  additional_info?: AdditionalInfo;
+}
+
+interface Listen {
+  listened_at?: number;
+  track_metadata?: ListenMetadata;
+}
+
+interface PlayingNowResponse {
+  payload?: {
+    count?: number;
+    listens?: Listen[];
+  };
+}
+
+interface ListensResponse {
+  payload?: {
+    listens?: Listen[];
+  };
+}
+
+interface Track {
+  title: string;
+  url: string;
+  thumb: string | null;
+  playedAt: number | null;
+  nowPlaying: boolean;
+  durationMs: number;
+}
 
 const username = "Athaurian";
 const profileUrl = `https://listenbrainz.org/user/${username}/`;
@@ -12,21 +51,21 @@ const pollFailedMs = 30_000;
 const pollMinMs = 5_000;
 const relativeTime = new Intl.RelativeTimeFormat("en", { numeric: "always" });
 
-let track = $state(null);
+let track = $state<Track | null>(null);
 let ready = $state(false);
 let failed = $state(false);
-let failedThumb = $state(null);
+let failedThumb = $state<string | null>(null);
 let onRepeat = $state(false);
 let clock = $state(Date.now());
-let timer;
-let request;
+let timer: number | undefined;
+let request: AbortController | null = null;
 let seenAt = 0;
 let rateLimitedUntil = 0;
 
 // Use the largest elapsed unit only, so the label stays a single short state.
-function timeAgo(playedAt, nowMs) {
+function timeAgo(playedAt: number, nowMs: number): string {
   const elapsed = Math.round((nowMs - playedAt * 1000) / 1000);
-  const units = [
+  const units: [Intl.RelativeTimeFormatUnit, number][] = [
     ["year", 31_536_000],
     ["month", 2_592_000],
     ["day", 86_400],
@@ -44,7 +83,7 @@ function timeAgo(playedAt, nowMs) {
   return "just now";
 }
 
-function statusFor(item, nowMs) {
+function statusFor(item: Track | null, nowMs: number): string {
   if (!item) return "";
   if (item.nowPlaying) return "Now playing";
   if (!item.playedAt) return "Last played";
@@ -55,7 +94,7 @@ function statusFor(item, nowMs) {
 
 const status = $derived(statusFor(track, clock));
 
-function videoId(url) {
+function videoId(url: string | null | undefined): string | null {
   if (!url) return null;
 
   try {
@@ -73,13 +112,13 @@ function videoId(url) {
   }
 }
 
-function trackUrl(id, query) {
+function trackUrl(id: string | null, query: string): string {
   if (id) return `https://music.youtube.com/watch?v=${id}`;
   if (query) return `https://music.youtube.com/search?q=${encodeURIComponent(query)}`;
   return profileUrl;
 }
 
-function toTrack(listen, nowPlaying) {
+function toTrack(listen: Listen | null | undefined, nowPlaying: boolean): Track | null {
   const meta = listen?.track_metadata;
   if (!meta?.artist_name && !meta?.track_name) return null;
 
@@ -93,17 +132,16 @@ function toTrack(listen, nowPlaying) {
     title,
     url: trackUrl(id, title),
     thumb: id ? `https://i.ytimg.com/vi/${id}/mqdefault.jpg` : null,
-    playedAt: listen.listened_at ?? null,
+    playedAt: listen?.listened_at ?? null,
     nowPlaying,
     durationMs,
   };
 }
 
 // Keep the previous object when nothing changed so the live region stays quiet.
-function sameTrack(next) {
+function sameTrack(next: Track | null): boolean {
+  if (!track || !next) return false;
   return (
-    track &&
-    next &&
     track.title === next.title &&
     track.url === next.url &&
     track.thumb === next.thumb &&
@@ -113,7 +151,7 @@ function sameTrack(next) {
 }
 
 // A repeat is the same song twice in a row, about one duration apart.
-function isLooping(listens) {
+function isLooping(listens: Listen[]): boolean {
   const [latest, previous] = listens;
   if (!latest?.listened_at || !previous?.listened_at) return false;
 
@@ -122,7 +160,7 @@ function isLooping(listens) {
   if (meta?.track_name !== prevMeta?.track_name || meta?.artist_name !== prevMeta?.artist_name)
     return false;
 
-  const info = meta.additional_info ?? {};
+  const info = meta?.additional_info ?? {};
   const durationMs = Number(info.duration_ms) || (Number(info.duration) || 0) * 1000;
   if (!durationMs) return false;
 
@@ -134,7 +172,7 @@ function isLooping(listens) {
   return Date.now() < latest.listened_at * 1000 + durationMs * 1.5;
 }
 
-function setTrack(next) {
+function setTrack(next: Track | null) {
   if (sameTrack(next)) return;
   // Keep the cover when the same song arrives from a source without a video id.
   if (next && !next.thumb && track?.thumb && next.title === track.title) {
@@ -145,7 +183,7 @@ function setTrack(next) {
   track = next;
 }
 
-async function fetchJson(path, signal) {
+async function fetchJson<T>(path: string, signal: AbortSignal): Promise<T> {
   const response = await fetch(`${apiUrl}${path}`, { signal });
   if (response.status === 429) {
     rateLimitedUntil = Date.now() + 60_000;
@@ -161,7 +199,7 @@ async function fetchJson(path, signal) {
   return response.json();
 }
 
-async function refresh() {
+async function refresh(): Promise<void> {
   request?.abort();
   const controller = new AbortController();
   request = controller;
@@ -169,11 +207,11 @@ async function refresh() {
   const stale = () => request !== controller || controller.signal.aborted;
 
   try {
-    const playingNow = await fetchJson("/playing-now", controller.signal);
+    const playingNow = await fetchJson<PlayingNowResponse>("/playing-now", controller.signal);
     if (stale()) return;
     const current = playingNow?.payload?.listens?.[0];
 
-    if (playingNow?.payload?.count > 0) {
+    if ((playingNow?.payload?.count ?? 0) > 0) {
       const next = toTrack(current, true);
       if (next) {
         setTrack(next);
@@ -184,14 +222,14 @@ async function refresh() {
       // Unusable now-playing metadata falls through to the listen history.
     }
 
-    const recent = await fetchJson("/listens?count=2", controller.signal);
+    const recent = await fetchJson<ListensResponse>("/listens?count=2", controller.signal);
     if (stale()) return;
     const listens = recent?.payload?.listens ?? [];
     setTrack(toTrack(listens[0], false));
     onRepeat = isLooping(listens);
     failed = false;
   } catch (error) {
-    if (stale() || error?.name === "AbortError") return;
+    if (stale() || (error instanceof Error && error.name === "AbortError")) return;
     // Keep the last known track. A failed poll means stale data, not unavailable data.
     failed = true;
   } finally {
@@ -204,7 +242,7 @@ async function refresh() {
 }
 
 // Poll fast while a track is playing, slowly when idle, and right after its expected end.
-function nextDelay() {
+function nextDelay(): number {
   const now = Date.now();
   if (rateLimitedUntil > now) return rateLimitedUntil - now;
   if (failed) return pollFailedMs;
@@ -238,7 +276,7 @@ onMount(() => {
     }
   };
 
-  const onPageShow = (event) => {
+  const onPageShow = (event: PageTransitionEvent) => {
     if (event.persisted) refresh();
   };
 
@@ -272,7 +310,7 @@ onMount(() => {
           height="36"
           onerror={() => (failedThumb = thumb)}
           onload={(event) => {
-            const image = event.currentTarget
+            const image = event.currentTarget as HTMLImageElement
             if (image.naturalWidth === 120 && image.naturalHeight === 90) failedThumb = thumb
           }}
         />

@@ -1,5 +1,5 @@
 <!-- Projects page. Edit the list below. -->
-<script>
+<script lang="ts">
 import found404Icon from "./assets/projects/404found.svg?raw";
 import calibreCalpdfIcon from "./assets/projects/calibre-calpdf.svg?raw";
 import calpdfIcon from "./assets/projects/calpdf.svg?raw";
@@ -14,7 +14,16 @@ import dotfilesShot from "./assets/projects/shots/dotfiles.webp";
 import grafitShot from "./assets/projects/shots/grafit.webp";
 import PageBar from "./PageBar.svelte";
 
-const projects = [
+interface Project {
+  label: string;
+  description: string;
+  link: string;
+  url: string;
+  icon: string;
+  shot?: string;
+}
+
+const projects: Project[] = [
   {
     label: "dotfiles",
     description: "My entire desktop setup",

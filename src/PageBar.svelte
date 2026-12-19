@@ -1,8 +1,8 @@
 <!-- Top bar for pages that stand on their own, without the identity rail. -->
-<script>
-import { routes } from "./pages";
+<script lang="ts">
+import { type RouteName, routes } from "./pages";
 
-let { current } = $props();
+let { current }: { current?: RouteName } = $props();
 </script>
 
 <header class="page-bar">

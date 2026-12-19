@@ -1,5 +1,5 @@
 <!-- About page. Edit the copy below. -->
-<script>
+<script lang="ts">
 import PageBar from "./PageBar.svelte";
 import { stackGroups } from "./tools.js";
 import UiMark from "./UiMark.svelte";
