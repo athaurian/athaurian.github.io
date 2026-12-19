@@ -114,7 +114,7 @@ body {
   background-image: var(--wallpaper);
   /* Zoomed so each corner shows a different, more detailed crop. */
   background-size: 200%;
-  opacity: var(--watermark-opacity);
+  opacity: calc(var(--watermark-opacity) * var(--watermark-portrait-scale, 1));
   -webkit-mask-image: radial-gradient(
     ellipse 80% 90% at var(--mask-x) var(--mask-y),
     black 10%,
@@ -161,7 +161,7 @@ body {
 
 /* Soft treatment: extra blur and a longer fade before the patch reaches content. */
 html[data-watermark="soft"] .watermark {
-  opacity: calc(var(--watermark-opacity) * 1.25);
+  opacity: calc(var(--watermark-opacity) * 1.25 * var(--watermark-portrait-scale, 1));
   filter: blur(4px);
   -webkit-mask-image: radial-gradient(
     ellipse 90% 110% at var(--mask-x) var(--mask-y),
@@ -195,7 +195,7 @@ html[data-watermark="center"] .watermarks::before {
   position: absolute;
   inset: 0;
   background: var(--wallpaper) center / cover no-repeat;
-  opacity: var(--watermark-opacity);
+  opacity: calc(var(--watermark-opacity) * var(--watermark-portrait-scale, 1));
   -webkit-mask-image: radial-gradient(
     ellipse 70% 60% at 50% 50%,
     transparent 25%,
@@ -226,7 +226,7 @@ html[data-watermark="ellipse"] .watermarks::before {
   position: absolute;
   inset: 0;
   background: var(--wallpaper) center / cover no-repeat;
-  opacity: calc(var(--watermark-opacity) * 0.65);
+  opacity: calc(var(--watermark-opacity) * 0.65 * var(--watermark-portrait-scale, 1));
   /* Eased multi-stop ramp. The last stop sits past the farthest corner, so the
      gradient never plateaus inside the viewport and no contour forms. */
   -webkit-mask-image: radial-gradient(
@@ -1043,6 +1043,13 @@ ol {
 
 a:focus-visible {
   text-decoration-thickness: var(--focus-width);
+}
+
+/* Tall viewports turn the side gutters into long, uniform rails, so dim the field there. */
+@media (max-aspect-ratio: 3/4) {
+  :root {
+    --watermark-portrait-scale: 0.6;
+  }
 }
 
 @media (max-width: 56rem) {
