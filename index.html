@@ -55,6 +55,28 @@
       }
     </style>
     <script>
+      // Direction-aware page transitions. Keep the order in sync with src/pages.ts.
+      (() => {
+        const order = ["/", "/about/", "/projects/", "/writing/"];
+        const normalize = (path) => {
+          const clean = path.replace(/index\.html$/, "").replace(/\/+$/, "");
+          return clean === "" ? "/" : clean + "/";
+        };
+        const current = normalize(window.location.pathname);
+        let previous = null;
+        try {
+          previous = sessionStorage.getItem("previous-path");
+          sessionStorage.setItem("previous-path", current);
+        } catch {
+          // Storage can be unavailable. Fall back to the default forward motion.
+        }
+        if (!previous || previous === current) return;
+        const rank = (path) => Math.max(order.indexOf(path), 0);
+        document.documentElement.dataset.navDirection =
+          rank(current) >= rank(previous) ? "forward" : "back";
+      })();
+    </script>
+    <script>
       // Follow the system theme before paint, and keep theme-color in sync when it changes.
       (() => {
         const mq = window.matchMedia('(prefers-color-scheme: dark)')
