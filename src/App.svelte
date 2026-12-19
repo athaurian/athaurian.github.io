@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
 import { onMount } from "svelte";
 import About from "./About.svelte";
 import Home from "./Home.svelte";
@@ -10,14 +10,15 @@ import { routeFromPath } from "./route";
 const route = routeFromPath(window.location.pathname);
 
 onMount(() => {
-  if (route.name === "home") {
+  const { name } = route;
+  if (name === "home") {
     document.title = siteName;
   } else {
-    document.title = formatTitle(pages[route.name]?.title ?? pages.missing.title);
+    document.title = formatTitle(pages[name]?.title ?? pages.missing.title);
   }
 
   // Prefetch both wallpapers while idle so a system theme change does not pop in.
-  const prefetched = [];
+  const prefetched: HTMLImageElement[] = [];
   const prefetchWallpapers = () => {
     for (const src of ["/wallpaper-light.webp", "/wallpaper-dark.webp"]) {
       const image = new Image();
@@ -26,7 +27,7 @@ onMount(() => {
     }
   };
 
-  let cancelPrefetch;
+  let cancelPrefetch: () => void;
   if ("requestIdleCallback" in window) {
     const idleId = window.requestIdleCallback(prefetchWallpapers, { timeout: 2500 });
     cancelPrefetch = () => window.cancelIdleCallback(idleId);

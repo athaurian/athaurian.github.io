@@ -10,14 +10,14 @@ Hi. This is my personal site, built with Vite and Svelte. The site is published 
 
 ## Development
 
-Requires Node.js `22.12+`.
+Requires Node.js `22.12+` and Bun for dependency management.
 
 ```bash
-npm install
-npm run dev      # start local dev server
-npm run check    # type and accessibility checks
-npm run build    # build static output into dist/
-npm run preview  # preview the production build locally
+bun install
+bun run dev      # start local dev server
+bun run check    # type and accessibility checks
+bun run build    # build static output into dist/
+bun run preview  # preview the production build locally
 ```
 
 ## Editing content
@@ -29,7 +29,7 @@ npm run preview  # preview the production build locally
 - **Social links:** Edit `src/Identity.svelte`.
 - **Document-page navigation:** Edit `src/PageBar.svelte`.
 - **Page titles and descriptions:** Edit `src/pages.js`. The app and the build share it.
-- **Now playing line:** Edit the `username` constant in `src/NowPlaying.svelte`.
+- **Listening status line:** Edit the `username` constant in `src/NowPlaying.svelte`.
 - **Site wallpapers:** See [Wallpapers](#wallpapers).
 
 ### Wallpapers
@@ -54,12 +54,12 @@ npm run preview  # preview the production build locally
 | `/writing/`  | Placeholder in `src/App.svelte`  |
 | Other paths  | 404 fallback in `src/App.svelte` |
 
-- **Build:** `vite.config.js` emits the about, projects and writing pages, `404.html`, and `sitemap.xml` into `dist/`.
+- **Build:** `vite.config.ts` emits the route shells, `404.html`, and `sitemap.xml` into `dist/`.
 - **Development:** The dev server falls back to `index.html` for all routes, so no build is needed while editing.
 
 ## Deployment
 
-Pushing to `main` (or triggering the workflow manually via `workflow_dispatch`) runs `.github/workflows/deploy.yml`, which builds `dist/` and publishes it to GitHub Pages.
+Pushing to `main` (or triggering the workflow manually with `workflow_dispatch`) runs `.github/workflows/deploy.yml`, which builds `dist/` and publishes it to GitHub Pages.
 
 ## License
 

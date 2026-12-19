@@ -1,10 +1,25 @@
-// @ts-check
 export const siteName = "athaurian";
 const titleSeparator = " - ";
 
+export interface Route {
+  name: "about" | "projects" | "writing";
+  path: string;
+  title: string;
+  description: string;
+  indexNote: string;
+}
+
+export type RouteName = Route["name"];
+export type PageName = RouteName | "home" | "missing";
+
+export interface PageMeta {
+  title: string;
+  description: string;
+}
+
 // One ordered route table feeds the router, the nav links and the page metadata.
 // `path` keeps its trailing slash because that is the URL GitHub Pages serves.
-export const routes = [
+export const routes: Route[] = [
   {
     name: "about",
     path: "/about/",
@@ -28,15 +43,17 @@ export const routes = [
   },
 ];
 
-export const pages = {
-  ...Object.fromEntries(routes.map((route) => [route.name, route])),
+const routePages = {} as Record<RouteName, PageMeta>;
+for (const route of routes) routePages[route.name] = route;
+
+export const pages: Record<RouteName | "missing", PageMeta> = {
+  ...routePages,
   missing: {
     title: "Page not found",
     description: "That link does not point anywhere.",
   },
 };
 
-/** @param {string} title */
-export function formatTitle(title) {
+export function formatTitle(title: string): string {
   return `${title}${titleSeparator}${siteName}`;
 }

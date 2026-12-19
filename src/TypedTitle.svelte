@@ -1,8 +1,8 @@
 <!-- Types the name on mount, then blinks the cursor. -->
-<script>
+<script lang="ts">
 import { onMount } from "svelte";
 
-let { pseudonym } = $props();
+let { pseudonym }: { pseudonym: string } = $props();
 
 let typed = $state("");
 const done = $derived(typed === pseudonym);
@@ -14,7 +14,7 @@ onMount(() => {
     return;
   }
   let i = 0;
-  let timer;
+  let timer: ReturnType<typeof setTimeout> | undefined;
   const tick = () => {
     i++;
     typed = pseudonym.slice(0, i);

@@ -1,6 +1,8 @@
 <!-- Shared decorative SVG wrapper for the brand marks. -->
-<script>
-let { size, viewBox, children } = $props();
+<script lang="ts">
+import type { Snippet } from "svelte";
+
+let { size, viewBox, children }: { size?: number; viewBox: string; children?: Snippet } = $props();
 </script>
 
 <svg

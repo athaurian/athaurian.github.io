@@ -1,3 +1,7 @@
+<script lang="ts">
+// No props: the logo is decorative and inherits its size from the surrounding text.
+</script>
+
 <svg
   class="ui-logo"
   viewBox="0 0 9.466 10.342"

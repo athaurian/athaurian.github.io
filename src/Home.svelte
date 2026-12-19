@@ -1,5 +1,5 @@
 <!-- Home: the identity rail and the site index. -->
-<script>
+<script lang="ts">
 import { FolderGit2, PenLine, UserRound } from "@lucide/svelte";
 import Identity from "./Identity.svelte";
 import { routes } from "./pages";

@@ -1,16 +1,14 @@
-// @ts-check
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
-import { defineConfig } from "vite";
-import { formatTitle, pages, routes } from "./src/pages.js";
+import { defineConfig, type Plugin } from "vite";
+import { formatTitle, pages, routes } from "./src/pages.ts";
 
 const origin = "https://athaurian.github.io";
 const buildDate = new Date().toISOString().slice(0, 10);
 
 // The palette is stored in one file. Inline it into the shell so the first paint is themed.
-/** @returns {import('vite').Plugin} */
-function inlinePalette() {
+function inlinePalette(): Plugin {
   const palettePath = fileURLToPath(new URL("./src/palette.css", import.meta.url));
 
   return {
@@ -26,8 +24,7 @@ function inlinePalette() {
 }
 
 // Analytics belongs in the deployed build, not the dev server.
-/** @returns {import('vite').Plugin} */
-function cloudflareBeacon() {
+function cloudflareBeacon(): Plugin {
   return {
     name: "cloudflare-beacon",
     apply: "build",
@@ -46,8 +43,7 @@ function cloudflareBeacon() {
 }
 
 // Vite's define skips .svelte files, so replace the token before Svelte compiles.
-/** @returns {import('vite').Plugin} */
-function buildDateDefine() {
+function buildDateDefine(): Plugin {
   return {
     name: "build-date-define",
     enforce: "pre",
@@ -58,10 +54,8 @@ function buildDateDefine() {
   };
 }
 
-/** @param {string} value */
-function escapeHtml(value) {
-  /** @type {Record<string, string>} */
-  const entities = {
+function escapeHtml(value: string) {
+  const entities: Record<string, string> = {
     "&": "&amp;",
     "<": "&lt;",
     ">": "&gt;",
@@ -71,8 +65,7 @@ function escapeHtml(value) {
   return String(value).replace(/[&<>"]/g, (character) => entities[character]);
 }
 
-/** @param {string} inner */
-function noscriptBlock(inner) {
+function noscriptBlock(inner: string) {
   return `<noscript>
       <div style="max-width: 66ch; margin: 2rem auto; padding: 0 1rem; color: var(--color-text-secondary)">
         ${inner}
@@ -80,25 +73,19 @@ function noscriptBlock(inner) {
     </noscript>`;
 }
 
-/**
- * @typedef {object} PageMeta
- * @property {string} title
- * @property {string} description
- * @property {string} path
- * @property {boolean} [canonical]
- * @property {boolean} [noindex]
- * @property {string} [noscript]
- */
+interface PageMeta {
+  title: string;
+  description: string;
+  path: string;
+  canonical?: boolean;
+  noindex?: boolean;
+  noscript?: string;
+}
 
-/**
- * @param {string} html
- * @param {PageMeta} meta
- * @returns {string}
- */
 function withPageMeta(
-  html,
-  { title, description, path, canonical = true, noindex = false, noscript },
-) {
+  html: string,
+  { title, description, path, canonical = true, noindex = false, noscript }: PageMeta,
+): string {
   const fullTitle = escapeHtml(formatTitle(title));
   const safeDescription = escapeHtml(description);
   const safeUrl = escapeHtml(`${origin}/${path}`);
@@ -150,8 +137,7 @@ function withPageMeta(
   return output;
 }
 
-/** @param {string[]} paths */
-function sitemap(paths) {
+function sitemap(paths: string[]) {
   const urls = paths.map((path) => `  <url><loc>${origin}/${path}</loc></url>`).join("\n");
 
   return `<?xml version="1.0" encoding="UTF-8"?>
@@ -164,8 +150,7 @@ ${urls}
 // Vite drops unknown attributes from the generated entry script, so restore the
 // render block after bundling. This stops the view-transition snapshot from
 // being captured before Svelte mounts the avatar.
-/** @returns {import('vite').Plugin} */
-function renderBlockingApp() {
+function renderBlockingApp(): Plugin {
   return {
     name: "render-blocking-app",
     apply: "build",
@@ -188,19 +173,17 @@ function renderBlockingApp() {
 }
 
 // GitHub Pages serves static files, so emit a copy of the shell for each route.
-/** @returns {import('vite').Plugin} */
-function staticPages() {
+function staticPages(): Plugin {
   return {
     name: "static-pages",
     apply: "build",
     enforce: "post",
     generateBundle(_options, bundle) {
       const index = bundle["index.html"];
-      if (!index || index.type !== "asset") return;
+      if (index?.type !== "asset") return;
 
       const html = String(index.source);
-      /** @type {Record<string, string>} */
-      const noscriptByRoute = {
+      const noscriptByRoute: Record<string, string> = {
         about: `<p><strong style="color: var(--color-text-primary)">About</strong>: CS undergrad at Universitas Indonesia, making things for my own use.</p>
         <p><a href="/" style="color: inherit">Home</a> · <a href="https://github.com/athaurian" style="color: inherit">GitHub</a></p>`,
         projects: `<p><strong style="color: var(--color-text-primary)">Projects</strong>: <a href="https://athaurian.github.io/dotfiles/" style="color: inherit">dotfiles</a>, <a href="https://github.com/athaurian/forge" style="color: inherit">forge</a>, <a href="https://athaurian.github.io/calpdf/" style="color: inherit">calpdf</a>.</p>
