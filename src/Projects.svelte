@@ -113,15 +113,79 @@ const visibleProjects = projects.filter((project): project is ProjectWithShot =>
   Boolean(project.shot),
 );
 
-// A popover anchored to a row stops making sense once the row scrolls away.
+// The one open card, tracked from toggle events so the highlight, dim, and
+// inert lockout clear the moment it is dismissed, whatever the CSS layer does.
+let openId = $state<string | null>(null);
+
+const syncInert = (id: string | null) => {
+  const trigger = id
+    ? document.querySelector<HTMLElement>(`.project-summary[popovertarget="${id}"]`)
+    : null;
+  for (const el of document.querySelectorAll<HTMLElement>("a, button")) {
+    if (el === trigger || el.closest(".project-popover")) continue;
+    el.inert = Boolean(id);
+  }
+};
+
+// Mark whether the popover ended up above its trigger, so the origin and
+// shadow can follow the placement.
+const markPlacement = (id: string) => {
+  const popover = document.getElementById(id);
+  const trigger = document.querySelector<HTMLElement>(`.project-summary[popovertarget="${id}"]`);
+  if (!popover || !trigger) return;
+  const p = popover.getBoundingClientRect();
+  const s = trigger.getBoundingClientRect();
+  popover.classList.toggle("is-above", p.bottom <= s.top);
+};
+
+// Single entry point for the open state. The highlight, the dim, and the
+// inert lockout all derive from it.
+const setOpen = (next: string | null) => {
+  for (const popover of document.querySelectorAll<HTMLElement>(".project-popover:popover-open")) {
+    if (popover.id !== next) popover.hidePopover();
+  }
+  if (next === null) {
+    const active = document.activeElement;
+    if (active instanceof HTMLElement && active.matches(".project-summary")) active.blur();
+  }
+  openId = next;
+  syncInert(next);
+  if (next) markPlacement(next);
+};
+
+const syncOpen = (event: Event) => {
+  const target = event.target as HTMLElement;
+  const newState = (event as Event & { newState?: string }).newState;
+  if (newState === "open") setOpen(target.id);
+  else if (openId === target.id) setOpen(null);
+};
+
+const dismissOpen = () => setOpen(null);
+
+// The dim overlay closes the card on click, like the native backdrop would.
+const dismissOnClick = (node: HTMLElement) => {
+  node.addEventListener("click", dismissOpen);
+  return { destroy: () => node.removeEventListener("click", dismissOpen) };
+};
+
 onMount(() => {
-  const dismiss = () => {
-    for (const popover of document.querySelectorAll<HTMLElement>(".project-popover:popover-open")) {
-      popover.hidePopover();
-    }
+  // A popover anchored to a row stops making sense once the row scrolls away.
+  const onScroll = () => dismissOpen();
+  // Any press outside the card and its trigger dismisses it, whatever the
+  // native toggle events do.
+  const onPointerDown = (event: PointerEvent) => {
+    const target = event.target;
+    if (!openId || !(target instanceof Element)) return;
+    if (target.closest(".project-popover") || target.closest(".project-summary")) return;
+    dismissOpen();
   };
-  window.addEventListener("scroll", dismiss, { capture: true, passive: true });
-  return () => window.removeEventListener("scroll", dismiss, { capture: true });
+  window.addEventListener("scroll", onScroll, { capture: true, passive: true });
+  document.addEventListener("pointerdown", onPointerDown, true);
+  return () => {
+    window.removeEventListener("scroll", onScroll, { capture: true });
+    document.removeEventListener("pointerdown", onPointerDown, true);
+    syncInert(null);
+  };
 });
 </script>
 
@@ -170,6 +234,7 @@ onMount(() => {
             class="project-summary"
             type="button"
             popovertarget={`project-details-${index}`}
+            class:is-open={openId === `project-details-${index}`}
             style={`anchor-name: --project-details-${index}`}
           >
             {project.summary}
@@ -180,6 +245,7 @@ onMount(() => {
             id={`project-details-${index}`}
             class="project-popover"
             popover
+            ontoggle={syncOpen}
             style={`position-anchor: --project-details-${index}`}
           >
             <p class="project-description">{project.description}</p>
@@ -205,4 +271,7 @@ onMount(() => {
       <ArrowUpRight size={16} aria-hidden="true" />
     </a>
   </footer>
+
+  <div class="project-dim" class:visible={openId !== null} aria-hidden="true" use:dismissOnClick
+  ></div>
 </main>

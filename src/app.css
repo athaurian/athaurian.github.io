@@ -807,6 +807,16 @@ ol {
   border: 0;
   border-top: 1px solid var(--color-divider);
 }
+
+/* One set of tokens for the details highlight and the dim. */
+.projects-page {
+  --project-highlight: color-mix(in srgb, var(--color-logo) 45%, transparent);
+  --project-dim: rgb(0 0 0 / 0.12);
+}
+
+[data-theme="dark"] .projects-page {
+  --project-dim: rgb(0 0 0 / 0.35);
+}
 .project-count {
   color: var(--color-text-dim);
   font-family: var(--font-ui);
@@ -853,7 +863,12 @@ ol {
   transition: color 160ms ease;
 }
 
-.project-title:hover,
+@media (hover: hover) {
+  .project-title:hover {
+    color: var(--color-link-hover);
+  }
+}
+
 .project-title:focus-visible {
   color: var(--color-link-hover);
 }
@@ -880,7 +895,13 @@ ol {
     transform 160ms ease;
 }
 
-.project-title:hover .project-arrow,
+@media (hover: hover) {
+  .project-title:hover .project-arrow {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .project-title:focus-visible .project-arrow {
   opacity: 1;
   transform: none;
@@ -941,6 +962,14 @@ ol {
 }
 
 /* Anchor under the summary where anchor positioning is supported, centered otherwise. */
+/* @position-try only accepts positioning properties, so origin and shadow for
+   the flipped placement are set from JS with the is-above class. */
+@position-try --project-popover-above {
+  top: auto;
+  bottom: anchor(top);
+  margin: 0 0 var(--space-2);
+}
+
 @supports (anchor-name: --project-details) {
   .project-popover {
     position: fixed;
@@ -948,39 +977,54 @@ ol {
     top: anchor(bottom);
     left: anchor(left);
     margin: var(--space-2) 0 0;
-    position-try-fallbacks: flip-inline, flip-block;
+    position-try-fallbacks: flip-inline, --project-popover-above;
   }
+}
+
+/* Flipped above the trigger: grow from the corner nearest it and cast the shadow up. */
+.project-popover.is-above {
+  transform-origin: bottom left;
+  box-shadow: 0 -1.5rem 3rem var(--color-shadow);
 }
 
 .project-popover .project-description {
   margin: 0;
 }
 
-/* Dim the site behind the open details card. Clicking the backdrop dismisses it. */
-.project-popover::backdrop {
-  background-color: transparent;
-  /* The dim fades out a little slower than the card so it never outlives it. */
-  transition:
-    background-color 200ms ease,
-    display 200ms allow-discrete,
-    overlay 200ms allow-discrete;
+/* Keep the open card's trigger above the dim, highlighted. */
+.project-summary.is-open {
+  position: relative;
+  z-index: 16;
+  color: var(--color-link-hover);
+  text-shadow: 0 0 0.75rem var(--project-highlight);
 }
 
-.project-popover:popover-open::backdrop {
-  background-color: rgb(0 0 0 / 0.12);
+/* Dim the site behind the open details card. The overlay stays below the trigger,
+   and a click on it dismisses the card. */
+.project-dim {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  display: none;
+  background: var(--project-dim);
+  opacity: 0;
+  /* Exit is a little slower than entry so the dim never outlives the card. */
   transition:
-    background-color 150ms ease,
-    display 150ms allow-discrete,
-    overlay 150ms allow-discrete;
+    opacity 200ms ease,
+    display 200ms allow-discrete;
 }
 
-[data-theme="dark"] .project-popover:popover-open::backdrop {
-  background-color: rgb(0 0 0 / 0.35);
+.project-dim.visible {
+  display: block;
+  opacity: 1;
+  transition:
+    opacity 150ms ease,
+    display 150ms allow-discrete;
 }
 
 @starting-style {
-  .project-popover:popover-open::backdrop {
-    background-color: transparent;
+  .project-dim.visible {
+    opacity: 0;
   }
 }
 
@@ -1003,11 +1047,15 @@ ol {
   font-size: var(--font-size-small);
   text-align: left;
   cursor: pointer;
-  transition: color 160ms ease;
+  transition:
+    color 160ms ease,
+    text-shadow 160ms ease;
 }
 
-.project-summary:hover {
-  color: var(--color-link-hover);
+@media (hover: hover) {
+  .project-summary:hover {
+    color: var(--color-link-hover);
+  }
 }
 
 .project-stack {
@@ -1125,6 +1173,20 @@ ol {
 @media (max-width: 44rem) {
   .project-list {
     grid-template-columns: 1fr;
+  }
+
+  /* Center the panel with even side gutters. It stays under the trigger
+     vertically, and the above fallback keeps the same centering. */
+  .project-popover {
+    inset-inline: var(--space-4);
+    width: min(32rem, 100vw - 2 * var(--space-4));
+    max-width: none;
+    margin-inline: auto;
+    position-try-fallbacks: --project-popover-above;
+  }
+
+  .project-popover.is-above {
+    transform-origin: bottom center;
   }
 }
 
@@ -1294,7 +1356,7 @@ html[data-nav-direction="back"]::view-transition-new(page) {
   .connect-links .connect-static,
   .connect-links button,
   .project-popover,
-  .project-popover::backdrop,
+  .project-dim,
   .project-chevron,
   .project-thumb,
   .project-media-arrow,
