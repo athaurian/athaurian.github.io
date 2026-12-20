@@ -811,11 +811,11 @@ ol {
 /* One set of tokens for the details highlight and the dim. */
 .projects-page {
   --project-highlight: color-mix(in srgb, var(--color-logo) 45%, transparent);
-  --project-dim: rgb(0 0 0 / 0.12);
+  --project-dim: rgb(0 0 0 / 0.18);
 }
 
 [data-theme="dark"] .projects-page {
-  --project-dim: rgb(0 0 0 / 0.35);
+  --project-dim: rgb(0 0 0 / 0.45);
 }
 .project-count {
   color: var(--color-text-dim);
