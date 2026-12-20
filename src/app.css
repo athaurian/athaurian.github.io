@@ -808,9 +808,8 @@ ol {
   border-top: 1px solid var(--color-divider);
 }
 
-/* One set of tokens for the details highlight and the dim. */
+/* The dim behind the open details card. */
 .projects-page {
-  --project-highlight: color-mix(in srgb, var(--color-logo) 45%, transparent);
   --project-dim: rgb(0 0 0 / 0.18);
 }
 
@@ -996,7 +995,6 @@ ol {
   position: relative;
   z-index: 16;
   color: var(--color-link-hover);
-  text-shadow: 0 0 0.75rem var(--project-highlight);
 }
 
 /* Dim the site behind the open details card. The overlay stays below the trigger,
@@ -1047,9 +1045,7 @@ ol {
   font-size: var(--font-size-small);
   text-align: left;
   cursor: pointer;
-  transition:
-    color 160ms ease,
-    text-shadow 160ms ease;
+  transition: color 160ms ease;
 }
 
 @media (hover: hover) {
