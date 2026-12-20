@@ -234,7 +234,6 @@ onMount(() => {
             class="project-summary"
             type="button"
             popovertarget={`project-details-${index}`}
-            class:is-open={openId === `project-details-${index}`}
             style={`anchor-name: --project-details-${index}`}
           >
             {project.summary}

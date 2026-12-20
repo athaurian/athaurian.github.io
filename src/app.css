@@ -842,7 +842,7 @@ ol {
 
 /* The dim behind the open details card. */
 .projects-page {
-  --project-dim: rgb(0 0 0 / 0.18);
+  --project-dim: rgb(0 0 0 / 0.3);
 }
 
 [data-theme="dark"] .projects-page {
@@ -1020,13 +1020,6 @@ ol {
 
 .project-popover .project-description {
   margin: 0;
-}
-
-/* Keep the open card's trigger above the dim, highlighted. */
-.project-summary.is-open {
-  position: relative;
-  z-index: 16;
-  color: var(--color-link-hover);
 }
 
 /* Dim the site behind the open details card. The overlay stays below the trigger,
