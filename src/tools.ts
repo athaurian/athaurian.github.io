@@ -23,7 +23,7 @@ import SwayMark from "./SwayMark.svelte";
 import TypeScriptMark from "./TypeScriptMark.svelte";
 import ViteMark from "./ViteMark.svelte";
 
-export interface Tool {
+interface Tool {
   label: string;
   icon: Component<{ size?: number }>;
   stack?: "Languages" | "Frameworks" | "Tools";
@@ -67,7 +67,7 @@ const desktopTools = tools
   .filter((tool) => tool.desktop)
   .sort((a, b) => (a.desktop ?? 0) - (b.desktop ?? 0));
 
-export interface StackGroup {
+interface StackGroup {
   label: string;
   items: Tool[];
 }

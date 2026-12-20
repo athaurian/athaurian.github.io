@@ -4,12 +4,8 @@ import { ArrowUpRight, ChevronDown } from "@lucide/svelte";
 import { onMount } from "svelte";
 import found404Icon from "./assets/projects/404found.svg?raw";
 import calibreCalpdfIcon from "./assets/projects/calibre-calpdf.svg?raw";
-import calpdfIcon from "./assets/projects/calpdf.svg?raw";
-import clipboardPickerIcon from "./assets/projects/clipboard-picker.svg?raw";
 import dotfilesIcon from "./assets/projects/dotfiles.svg?raw";
-import forgeIcon from "./assets/projects/forge.svg?raw";
 import grafitIcon from "./assets/projects/grafit.svg?raw";
-import sessionManagerIcon from "./assets/projects/session-manager.svg?raw";
 import found404Shot from "./assets/projects/shots/404found.webp";
 import calibreCalpdfShot from "./assets/projects/shots/calibre-calpdf.webp";
 import dotfilesShot from "./assets/projects/shots/dotfiles.webp";
@@ -68,42 +64,6 @@ const projects: Project[] = [
     icon: calibreCalpdfIcon,
     shot: calibreCalpdfShot,
   },
-  {
-    label: "calpdf",
-    summary: "A simple PDF toolkit to run alongside Calibre",
-    description:
-      "A command-line PDF toolkit for inspecting, sanitizing, and repairing documents. It downloads and swaps covers, exports and rewrites bookmarks, optimizes files with qpdf, and backs up every in-place edit.",
-    stack: ["Python", "qpdf"],
-    link: "https://athaurian.github.io/calpdf/",
-    icon: calpdfIcon,
-  },
-  {
-    label: "forge",
-    summary: "My Arch Linux package repository",
-    description:
-      "My Arch Linux package repository for my own tools and patched packages. Everything is GPG-signed, published to GitHub Pages automatically, and built for x86-64-v3 CPUs.",
-    stack: ["Arch Linux", "pacman", "GPG"],
-    link: "https://github.com/athaurian/forge",
-    icon: forgeIcon,
-  },
-  {
-    label: "session-manager",
-    summary: "Save and restore a Sway or i3 desktop session",
-    description:
-      "Saves a Sway or i3 desktop session and restores it later, including the window layout and terminal state. My dotfiles call it on power-off so the next login can offer the session back.",
-    stack: ["Python", "Sway", "i3"],
-    link: "https://github.com/athaurian/session-manager",
-    icon: sessionManagerIcon,
-  },
-  {
-    label: "clipboard-picker",
-    summary: "A clipboard history picker for Wayland",
-    description:
-      "A clipboard history picker for Wayland built around cliphist, fzf, and kitty. It previews text, binary payloads, and inline images, then copies an entry back or deletes it in place.",
-    stack: ["Python", "fzf", "cliphist"],
-    link: "https://github.com/athaurian/clipboard-picker",
-    icon: clipboardPickerIcon,
-  },
 ];
 
 // The page is image-led, so projects without a screenshot are left to the GitHub link.
@@ -138,7 +98,7 @@ const markPlacement = (id: string) => {
   popover.classList.toggle("is-above", p.bottom <= s.top);
 };
 
-// Single entry point for the open state. The highlight, the dim, and the
+// Single entry point for the open state: the highlight, the dim, and the
 // inert lockout all derive from it.
 const setOpen = (next: string | null) => {
   for (const popover of document.querySelectorAll<HTMLElement>(".project-popover:popover-open")) {

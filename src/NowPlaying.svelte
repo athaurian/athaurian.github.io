@@ -43,7 +43,6 @@ interface Track {
 }
 
 const username = "Athaurian";
-const profileUrl = `https://listenbrainz.org/user/${username}/`;
 const apiUrl = `https://api.listenbrainz.org/1/user/${username}`;
 const pollPlayingMs = 10_000;
 const pollIdleMs = 60_000;
@@ -112,10 +111,11 @@ function videoId(url: string | null | undefined): string | null {
   }
 }
 
-function trackUrl(id: string | null, query: string): string {
-  if (id) return `https://music.youtube.com/watch?v=${id}`;
-  if (query) return `https://music.youtube.com/search?q=${encodeURIComponent(query)}`;
-  return profileUrl;
+// toTrack guarantees a non-empty title, so a track always resolves to a link.
+function trackUrl(id: string | null, title: string): string {
+  return id
+    ? `https://music.youtube.com/watch?v=${id}`
+    : `https://music.youtube.com/search?q=${encodeURIComponent(title)}`;
 }
 
 function toTrack(listen: Listen | null | undefined, nowPlaying: boolean): Track | null {

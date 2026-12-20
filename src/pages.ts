@@ -1,7 +1,7 @@
 export const siteName = "athaurian";
 const titleSeparator = " - ";
 
-export interface Route {
+interface Route {
   name: "about" | "projects" | "writing";
   path: string;
   title: string;
@@ -12,7 +12,7 @@ export interface Route {
 export type RouteName = Route["name"];
 export type PageName = RouteName | "home" | "missing";
 
-export interface PageMeta {
+interface PageMeta {
   title: string;
   description: string;
 }

@@ -112,10 +112,6 @@ const socials: Social[] = [
                 <Icon size={18} />
               {/if}
             </button>
-          {:else}
-            <span class="connect-static" role="img" aria-label={tooltip} title={tooltip}>
-              <Icon size={18} />
-            </span>
           {/if}
         </li>
       {/each}

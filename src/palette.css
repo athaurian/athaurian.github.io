@@ -14,9 +14,7 @@
   /* Blur is baked in (16px light, 26px dark). The banner uses the sharp original, pre-cropped. */
   --wallpaper: url("/wallpaper-light.webp");
   --wallpaper-banner: url("/wallpaper-light-banner.webp");
-  --wallpaper-scrim: rgb(243 239 236 / 0.66);
   /* Temporarily disabled. Set to 1 to bring the wallpaper back. */
-  --wallpaper-opacity: 0;
   --watermark-opacity: 0.9;
 }
 
@@ -33,6 +31,5 @@
   --color-shadow: rgb(0 0 0 / 55%);
   --wallpaper: url("/wallpaper-dark.webp");
   --wallpaper-banner: url("/wallpaper-dark-banner.webp");
-  --wallpaper-scrim: rgb(5 5 5 / 0.82);
   --watermark-opacity: 0.42;
 }

@@ -25,6 +25,43 @@
   --spine-gutter: clamp(1rem, 2.5vw, 2rem);
   --avatar-size: 5rem;
   --focus-width: 2px;
+
+  /* Motion: one scale for the site. Entrances settle on a soft spring, exits
+     stay quick. */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-spring: linear(
+    0,
+    0.044 4.2%,
+    0.147 8.3%,
+    0.278 12.5%,
+    0.414 16.7%,
+    0.542 20.8%,
+    0.656 25%,
+    0.752 29.2%,
+    0.829 33.3%,
+    0.888 37.5%,
+    0.933 41.7%,
+    0.965 45.8%,
+    0.987 50%,
+    1.001 54.2%,
+    1.01 58.3%,
+    1.014 62.5%,
+    1.015 66.7%,
+    1.015 70.8%,
+    1.013 75%,
+    1.011 79.2%,
+    1.009 83.3%,
+    1.007 87.5%,
+    1.006 91.7%,
+    1.004 95.8%,
+    1
+  );
+  --duration-fast: 120ms;
+  --duration-hover: 160ms;
+  --duration-base: 200ms;
+  --duration-page: 240ms;
+  --duration-avatar: 280ms;
 }
 
 * {
@@ -51,8 +88,8 @@ body {
   font-weight: var(--font-weight-normal);
   line-height: var(--line-height);
   transition:
-    background-color 160ms ease,
-    color 160ms ease;
+    background-color var(--duration-hover) var(--ease-out),
+    color var(--duration-hover) var(--ease-out);
 }
 
 .backdrop {
@@ -428,7 +465,7 @@ p {
   padding: var(--space-1);
   border-radius: var(--space-1);
   color: var(--color-text-dim);
-  transition: color 160ms ease;
+  transition: color var(--duration-hover) var(--ease-out);
 }
 
 .connect-links button {
@@ -547,7 +584,7 @@ p {
   background: none;
   color: var(--color-text-dim);
   cursor: pointer;
-  transition: color 160ms ease;
+  transition: color var(--duration-hover) var(--ease-out);
 }
 
 .theme-toggle svg {
@@ -652,7 +689,7 @@ ol {
   view-transition-name: avatar;
   transition:
     transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 160ms ease;
+    background-color var(--duration-hover) var(--ease-out);
 }
 
 .page-bar-avatar {
@@ -891,7 +928,7 @@ ol {
   gap: var(--space-2);
   color: inherit;
   text-decoration: none;
-  transition: color 160ms ease;
+  transition: color var(--duration-hover) var(--ease-out);
 }
 
 @media (hover: hover) {
@@ -922,8 +959,8 @@ ol {
   opacity: 0;
   transform: translate(-0.3em, 0.3em);
   transition:
-    opacity 160ms ease,
-    transform 160ms ease;
+    opacity var(--duration-hover) var(--ease-out),
+    transform var(--duration-hover) var(--ease-out);
 }
 
 @media (hover: hover) {
@@ -945,7 +982,7 @@ ol {
   height: 0.95em;
   margin-left: 0.35em;
   vertical-align: -0.08em;
-  transition: transform 180ms ease;
+  transition: transform var(--duration-base) var(--ease-spring);
 }
 
 .project-card:has(.project-popover:popover-open) .project-chevron {
@@ -962,14 +999,14 @@ ol {
   transform-origin: top left;
   opacity: 0;
   translate: 0 -0.25rem;
-  scale: 0.97;
+  scale: 0.96;
   /* Exit: quick and immediate. Enter uses the transition on :popover-open. */
   transition:
-    opacity 120ms ease-in,
-    translate 120ms ease-in,
-    scale 120ms ease-in,
-    display 120ms allow-discrete,
-    overlay 120ms allow-discrete;
+    opacity var(--duration-fast) var(--ease-in),
+    translate var(--duration-fast) var(--ease-in),
+    scale var(--duration-fast) var(--ease-in),
+    display var(--duration-fast) allow-discrete,
+    overlay var(--duration-fast) allow-discrete;
 }
 
 .project-popover:popover-open {
@@ -977,18 +1014,18 @@ ol {
   translate: 0;
   scale: 1;
   transition:
-    opacity 180ms cubic-bezier(0.16, 1, 0.3, 1),
-    translate 180ms cubic-bezier(0.16, 1, 0.3, 1),
-    scale 180ms cubic-bezier(0.16, 1, 0.3, 1),
-    display 180ms allow-discrete,
-    overlay 180ms allow-discrete;
+    opacity var(--duration-base) var(--ease-spring),
+    translate var(--duration-base) var(--ease-spring),
+    scale var(--duration-base) var(--ease-spring),
+    display var(--duration-base) allow-discrete,
+    overlay var(--duration-base) allow-discrete;
 }
 
 @starting-style {
   .project-popover:popover-open {
     opacity: 0;
     translate: 0 -0.25rem;
-    scale: 0.97;
+    scale: 0.96;
   }
 }
 
@@ -1123,7 +1160,7 @@ ol {
   height: 100%;
   object-fit: cover;
   object-position: top;
-  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform var(--duration-page) var(--ease-out);
 }
 
 @media (hover: hover) {
@@ -1162,8 +1199,8 @@ ol {
   opacity: 0;
   transform: translateY(0.25rem);
   transition:
-    opacity 160ms ease,
-    transform 160ms ease;
+    opacity var(--duration-hover) var(--ease-out),
+    transform var(--duration-hover) var(--ease-out);
 }
 
 .projects-more {
@@ -1178,7 +1215,7 @@ ol {
   font-family: var(--font-ui);
   font-size: var(--font-size-small);
   text-decoration: none;
-  transition: color 160ms ease;
+  transition: color var(--duration-hover) var(--ease-out);
 }
 
 .projects-more-link:hover {
@@ -1186,7 +1223,7 @@ ol {
 }
 
 .projects-more-link svg {
-  transition: transform 160ms ease;
+  transition: transform var(--duration-hover) var(--ease-out);
 }
 
 .projects-more-link:hover svg {
@@ -1303,22 +1340,22 @@ a:focus-visible {
 }
 
 ::view-transition-group(page) {
-  animation-duration: 220ms;
+  animation-duration: var(--duration-page);
 }
 
 /* The avatar morphs between its home and page-bar sizes. */
 ::view-transition-group(avatar) {
-  animation-duration: 220ms;
-  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  animation-duration: var(--duration-avatar);
+  animation-timing-function: var(--ease-spring);
 }
 
-/* Quick clear, then a short settle. Timings follow refact0r's 150ms page fly. */
+/* Quick clear, then a soft settle with no delay. */
 ::view-transition-old(page) {
-  animation: 120ms cubic-bezier(0.4, 0, 1, 1) both page-leave;
+  animation: var(--duration-fast) var(--ease-in) both page-leave;
 }
 
 ::view-transition-new(page) {
-  animation: 180ms cubic-bezier(0.16, 1, 0.3, 1) 40ms both page-enter;
+  animation: var(--duration-page) var(--ease-spring) both page-enter;
 }
 
 /* Going back up the route order reverses the slide. */
@@ -1333,28 +1370,28 @@ html[data-nav-direction="back"]::view-transition-new(page) {
 @keyframes page-leave {
   to {
     opacity: 0;
-    transform: translateY(-6px);
+    transform: translateY(-5px);
   }
 }
 
 @keyframes page-enter {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(6px);
   }
 }
 
 @keyframes page-leave-back {
   to {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(5px);
   }
 }
 
 @keyframes page-enter-back {
   from {
     opacity: 0;
-    transform: translateY(-8px);
+    transform: translateY(-6px);
   }
 }
 
