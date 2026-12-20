@@ -61,7 +61,7 @@
         const order = ["/", "/about/", "/projects/", "/writing/"];
         const normalize = (path) => {
           const clean = path.replace(/index\.html$/, "").replace(/\/+$/, "");
-          return clean === "" ? "/" : clean + "/";
+          return clean === "" ? "/" : `${clean}/`;
         };
         const current = normalize(window.location.pathname);
         let previous = null;
@@ -78,11 +78,20 @@
       })();
     </script>
     <script>
-      // Follow the system theme before paint, and keep theme-color in sync when it changes.
+      // Apply the saved theme before paint, falling back to the system theme, and
+      // keep theme-color in sync. A saved choice wins over later system changes.
       (() => {
         const mq = window.matchMedia('(prefers-color-scheme: dark)')
+        const stored = () => {
+          try {
+            const value = localStorage.getItem('theme')
+            return value === 'light' || value === 'dark' ? value : null
+          } catch {
+            return null
+          }
+        }
         const apply = () => {
-          document.documentElement.dataset.theme = mq.matches ? 'dark' : 'light'
+          document.documentElement.dataset.theme = stored() ?? (mq.matches ? 'dark' : 'light')
           const meta = document.querySelector('meta[name="theme-color"]')
           if (meta) meta.content = getComputedStyle(document.documentElement).getPropertyValue('--color-bg').trim()
         }

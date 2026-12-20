@@ -532,6 +532,38 @@ p {
   color: var(--color-text-primary);
 }
 
+.page-bar-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-dim);
+  cursor: pointer;
+  transition: color 160ms ease;
+}
+
+.theme-toggle svg {
+  display: block;
+}
+
+@media (hover: hover) {
+  .theme-toggle:hover {
+    color: var(--color-text-primary);
+  }
+}
+
+.theme-toggle:focus-visible {
+  color: var(--color-text-primary);
+}
+
 .ui-logo {
   width: 0.915em;
   height: 1em;
@@ -1337,9 +1369,63 @@ html[data-nav-direction="back"]::view-transition-new(page) {
   mix-blend-mode: normal;
 }
 
-/* Hide the new root snapshot, which the browser can capture before the wallpaper paints. */
-::view-transition-new(root) {
+/* Hide the new root snapshot during page changes. The browser can capture it
+   before the wallpaper paints. Theme toggles keep both snapshots so the wipe
+   reveals the new theme. */
+html:not(.theme-switching)::view-transition-new(root) {
   visibility: hidden;
+}
+
+@property --theme-wipe {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 100%;
+}
+
+/* 45deg moves the wipe edge corner-to-corner at any viewport size. */
+html.theme-switching::view-transition-new(root) {
+  --theme-wipe: 100%;
+  -webkit-mask-image: linear-gradient(
+    45deg,
+    transparent var(--theme-wipe),
+    black var(--theme-wipe)
+  );
+  mask-image: linear-gradient(45deg, transparent var(--theme-wipe), black var(--theme-wipe));
+  animation: theme-wipe 450ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+@keyframes theme-wipe {
+  from {
+    --theme-wipe: 100%;
+  }
+
+  to {
+    --theme-wipe: 0%;
+  }
+}
+
+/* Freeze scrolling during the wipe and keep the scrollbar's space reserved. */
+html.theme-switching {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
+/* Let the theme wipe animate the root snapshot. Exclude the page group. */
+html.theme-switching .content {
+  view-transition-name: none;
+}
+
+html.theme-switching body,
+html.theme-switching .theme-toggle,
+html.theme-switching .page-bar-avatar-frame,
+html.theme-switching .project-summary,
+html.theme-switching .project-popover,
+html.theme-switching .project-dim,
+html.theme-switching .project-chevron,
+html.theme-switching .connect-links a,
+html.theme-switching .connect-links .connect-static,
+html.theme-switching .connect-links button {
+  transition: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
