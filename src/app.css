@@ -1055,7 +1055,8 @@ ol {
   max-width: 58ch;
   margin: var(--space-2) 0 0;
   color: var(--color-text-secondary);
-  font-size: var(--font-size-small);
+  font-family: var(--font-serif);
+  font-size: var(--font-size-detail);
 }
 
 .project-summary {
@@ -1067,10 +1068,11 @@ ol {
   background: none;
   color: var(--color-text-secondary);
   font: inherit;
-  font-size: var(--font-size-small);
+  font-family: var(--font-serif);
+  font-size: var(--font-size-detail);
   text-align: left;
   cursor: pointer;
-  transition: color 160ms ease;
+  transition: color var(--duration-hover) var(--ease-out);
 }
 
 @media (hover: hover) {
