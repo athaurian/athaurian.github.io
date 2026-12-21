@@ -6,6 +6,8 @@ import PageBar from "./PageBar.svelte";
 import Projects from "./Projects.svelte";
 import { formatTitle, pages, siteName } from "./pages";
 import { routeFromPath } from "./route";
+import Writing from "./Writing.svelte";
+import WritingPost from "./WritingPost.svelte";
 
 const route = routeFromPath(window.location.pathname);
 
@@ -13,7 +15,8 @@ onMount(() => {
   const { name } = route;
   if (name === "home") {
     document.title = siteName;
-  } else {
+  } else if (name !== "writing-post") {
+    // A post sets its own title from its frontmatter.
     document.title = formatTitle(pages[name]?.title ?? pages.missing.title);
   }
 
@@ -43,7 +46,6 @@ onMount(() => {
 });
 </script>
 
-<div class="backdrop" aria-hidden="true"></div>
 <div class="watermarks" aria-hidden="true">
   <span class="watermark watermark--tl"></span>
   <span class="watermark watermark--tr"></span>
@@ -58,11 +60,9 @@ onMount(() => {
   {:else if route.name === 'projects'}
     <Projects />
   {:else if route.name === 'writing'}
-    <main class="reader">
-      <PageBar current="writing" />
-      <h1>Writing</h1>
-      <p class="page-note">Nothing here (yet).</p>
-    </main>
+    <Writing />
+  {:else if route.name === 'writing-post'}
+    <WritingPost slug={route.slug} />
   {:else}
     <main class="reader">
       <PageBar />

@@ -1,7 +1,11 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
+import { mdsvex } from "mdsvex";
 import { defineConfig, type Plugin } from "vite";
+import { isHiddenFixture } from "./src/fixtures.ts";
+import { katexOptions } from "./src/markdown.ts";
 import { formatTitle, pages, routes } from "./src/pages.ts";
 
 const origin = "https://athaurian.github.io";
@@ -65,6 +69,9 @@ function escapeHtml(value: string) {
   return String(value).replace(/[&<>"]/g, (character) => entities[character]);
 }
 
+const noscriptSeparator =
+  '<span aria-hidden="true" style="display: inline-block; width: 1px; height: 0.9em; margin: 0 0.5em; background: currentColor; opacity: 0.35; vertical-align: -0.08em"></span>';
+
 function noscriptBlock(inner: string) {
   return `<noscript>
       <div style="max-width: 66ch; margin: 2rem auto; padding: 0 1rem; color: var(--color-text-secondary)">
@@ -87,7 +94,8 @@ function withPageMeta(
   { title, description, path, canonical = true, noindex = false, noscript }: PageMeta,
 ): string {
   const fullTitle = escapeHtml(formatTitle(title));
-  const safeDescription = escapeHtml(description);
+  // Meta tags cannot show math, so keep the TeX source without its delimiters.
+  const safeDescription = escapeHtml(description.replace(/\$([^$]+)\$/g, "$1"));
   const safeUrl = escapeHtml(`${origin}/${path}`);
 
   let output = html
@@ -147,9 +155,8 @@ ${urls}
 `;
 }
 
-// Vite drops unknown attributes from the generated entry script, so restore the
-// render block after bundling. This stops the view-transition snapshot from
-// being captured before Svelte mounts the avatar.
+// Vite drops unknown attributes from the entry script: restore blocking=render
+// so the view-transition snapshot waits for Svelte to mount the avatar.
 function renderBlockingApp(): Plugin {
   return {
     name: "render-blocking-app",
@@ -172,6 +179,45 @@ function renderBlockingApp(): Plugin {
   };
 }
 
+interface WritingEntry {
+  slug: string;
+  title: string;
+  description: string;
+}
+
+// The build emits a shell per post, so it reads the frontmatter without the mdsvex pipeline.
+function readWritingPosts(): WritingEntry[] {
+  const directory = fileURLToPath(new URL("./src/content/writing", import.meta.url));
+  if (!existsSync(directory)) return [];
+
+  return readdirSync(directory)
+    .filter((file) => file.endsWith(".md"))
+    .map((file) => {
+      const source = readFileSync(join(directory, file), "utf8");
+      const start = source.indexOf("---");
+      const end = source.indexOf("\n---", start + 3);
+      const frontmatter = start === 0 && end !== -1 ? source.slice(3, end) : "";
+      const lines = frontmatter.split("\n");
+      const field = (key: string) => {
+        const line = lines.find((entry) => entry.startsWith(`${key}:`));
+        return line
+          ?.slice(key.length + 1)
+          .trim()
+          .replace(/^["']|["']$/g, "");
+      };
+      const slug = file.slice(0, -".md".length);
+      return {
+        slug,
+        title: field("title") ?? slug,
+        description: field("description") ?? "",
+        draft: field("draft") === "true",
+      };
+    })
+    .filter((post) => !post.draft && !isHiddenFixture(post.slug))
+    .map((post) => ({ slug: post.slug, title: post.title, description: post.description }))
+    .sort((a, b) => a.slug.localeCompare(b.slug));
+}
+
 // GitHub Pages serves static files, so emit a copy of the shell for each route.
 function staticPages(): Plugin {
   return {
@@ -185,9 +231,9 @@ function staticPages(): Plugin {
       const html = String(index.source);
       const noscriptByRoute: Record<string, string> = {
         about: `<p><strong style="color: var(--color-text-primary)">About</strong>: CS undergrad at Universitas Indonesia, making things for my own use.</p>
-        <p><a href="/" style="color: inherit">Home</a> · <a href="https://github.com/athaurian" style="color: inherit">GitHub</a></p>`,
+        <p><a href="/" style="color: inherit">Home</a>${noscriptSeparator}<a href="https://github.com/athaurian" style="color: inherit">GitHub</a></p>`,
         projects: `<p><strong style="color: var(--color-text-primary)">Projects</strong>: <a href="https://athaurian.github.io/dotfiles/" style="color: inherit">dotfiles</a>, <a href="https://github.com/athaurian/forge" style="color: inherit">forge</a>, <a href="https://athaurian.github.io/calpdf/" style="color: inherit">calpdf</a>.</p>
-        <p><a href="/" style="color: inherit">Home</a> · <a href="/about/" style="color: inherit">About</a></p>`,
+        <p><a href="/" style="color: inherit">Home</a>${noscriptSeparator}<a href="/about/" style="color: inherit">About</a></p>`,
         writing: `<p><strong style="color: var(--color-text-primary)">Writing</strong>: <a href="/" style="color: inherit">Home</a>.</p>`,
       };
       const entries = routes.map((route) => ({
@@ -196,6 +242,23 @@ function staticPages(): Plugin {
         description: route.description,
         noscript: noscriptBlock(noscriptByRoute[route.name]),
       }));
+
+      for (const post of readWritingPosts()) {
+        entries.push({
+          path: `writing/${post.slug}/`,
+          title: post.title,
+          description: post.description,
+          noscript: noscriptBlock(
+            '<p><strong style="color: var(--color-text-primary)">' +
+              escapeHtml(post.title) +
+              "</strong>: " +
+              escapeHtml(post.description) +
+              '</p>\n        <p><a href="/writing/" style="color: inherit">Writing</a>' +
+              noscriptSeparator +
+              '<a href="/" style="color: inherit">Home</a></p>',
+          ),
+        });
+      }
 
       for (const page of entries) {
         this.emitFile({
@@ -232,7 +295,13 @@ export default defineConfig({
   plugins: [
     inlinePalette(),
     buildDateDefine(),
-    svelte(),
+    mdsvex({
+      extensions: [".md"],
+      heading_ids: true,
+      math: { renderer: "katex", options: katexOptions },
+      highlight: {},
+    }),
+    svelte({ extensions: [".svelte", ".md"] }),
     renderBlockingApp(),
     staticPages(),
     cloudflareBeacon(),
