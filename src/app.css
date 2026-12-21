@@ -1083,6 +1083,9 @@ ol {
 }
 
 .project-summary {
+  /* Above the dim, so the trigger stays clickable and can toggle its card. */
+  position: relative;
+  z-index: 16;
   display: inline;
   max-width: 58ch;
   margin: var(--space-1) 0 0;
