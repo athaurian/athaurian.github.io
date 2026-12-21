@@ -5,6 +5,7 @@ import Home from "./Home.svelte";
 import PageBar from "./PageBar.svelte";
 import Projects from "./Projects.svelte";
 import { formatTitle, pages, siteName } from "./pages";
+import { warmPageAssets } from "./preload";
 import { routeFromPath } from "./route";
 import Writing from "./Writing.svelte";
 import WritingPost from "./WritingPost.svelte";
@@ -20,22 +21,24 @@ onMount(() => {
     document.title = formatTitle(pages[name]?.title ?? pages.missing.title);
   }
 
-  // Prefetch both wallpapers while idle so a system theme change does not pop in.
+  // Warm the wallpapers and the other routes' images while idle, so a theme
+  // change or a navigation paints at once.
   const prefetched: HTMLImageElement[] = [];
-  const prefetchWallpapers = () => {
+  const prefetchAssets = () => {
     for (const src of ["/wallpaper-light.webp", "/wallpaper-dark.webp"]) {
       const image = new Image();
       image.src = src;
       prefetched.push(image);
     }
+    prefetched.push(...warmPageAssets());
   };
 
   let cancelPrefetch: () => void;
   if ("requestIdleCallback" in window) {
-    const idleId = window.requestIdleCallback(prefetchWallpapers, { timeout: 2500 });
+    const idleId = window.requestIdleCallback(prefetchAssets, { timeout: 2500 });
     cancelPrefetch = () => window.cancelIdleCallback(idleId);
   } else {
-    const timeoutId = setTimeout(prefetchWallpapers, 1200);
+    const timeoutId = setTimeout(prefetchAssets, 1200);
     cancelPrefetch = () => clearTimeout(timeoutId);
   }
 
