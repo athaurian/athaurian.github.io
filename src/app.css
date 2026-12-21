@@ -858,26 +858,18 @@ ol {
 
 /* --- Projects page --- */
 
-.projects-rule {
-  margin: var(--space-3) 0 0;
-  border: 0;
-  border-top: 1px solid var(--color-divider);
-}
-
-/* The dim behind the open details card. */
-.projects-page {
-  --project-dim: rgb(0 0 0 / 0.3);
-}
-
-[data-theme="dark"] .projects-page {
-  --project-dim: rgb(0 0 0 / 0.45);
-}
 .project-count {
   color: var(--color-text-dim);
   font-family: var(--font-ui);
   font-size: 0.5em;
   font-weight: var(--font-weight-medium);
   vertical-align: middle;
+}
+
+.projects-rule {
+  margin: var(--space-3) 0 0;
+  border: 0;
+  border-top: 1px solid var(--color-divider);
 }
 
 .project-list {
@@ -1046,34 +1038,6 @@ ol {
   margin: 0;
 }
 
-/* Dim behind the open card: below the trigger, and a click dismisses it. */
-.project-dim {
-  position: fixed;
-  inset: 0;
-  z-index: 15;
-  display: none;
-  background: var(--project-dim);
-  opacity: 0;
-  /* Exit is a little slower than entry so the dim never outlives the card. */
-  transition:
-    opacity 200ms ease,
-    display 200ms allow-discrete;
-}
-
-.project-dim.visible {
-  display: block;
-  opacity: 1;
-  transition:
-    opacity 150ms ease,
-    display 150ms allow-discrete;
-}
-
-@starting-style {
-  .project-dim.visible {
-    opacity: 0;
-  }
-}
-
 .project-description {
   max-width: 58ch;
   margin: var(--space-2) 0 0;
@@ -1083,9 +1047,6 @@ ol {
 }
 
 .project-summary {
-  /* Above the dim, so the trigger stays clickable and can toggle its card. */
-  position: relative;
-  z-index: 16;
   display: inline;
   max-width: 58ch;
   margin: var(--space-1) 0 0;
@@ -1441,7 +1402,6 @@ html.theme-switching .theme-toggle,
 html.theme-switching .page-bar-avatar-frame,
 html.theme-switching .project-summary,
 html.theme-switching .project-popover,
-html.theme-switching .project-dim,
 html.theme-switching .project-chevron,
 html.theme-switching .connect-links a,
 html.theme-switching .connect-links button {
@@ -1457,7 +1417,6 @@ html.theme-switching .connect-links button {
   .connect-links a,
   .connect-links button,
   .project-popover,
-  .project-dim,
   .project-chevron,
   .project-thumb,
   .project-media-arrow,

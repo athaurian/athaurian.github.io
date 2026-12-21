@@ -73,19 +73,9 @@ const visibleProjects = projects.filter((project): project is ProjectWithShot =>
   Boolean(project.shot),
 );
 
-// The one open card, tracked from toggle events so the highlight, dim, and
-// inert lockout clear the moment it is dismissed, whatever the CSS layer does.
+// The one open card, tracked from toggle events so the popover clears the
+// moment it is dismissed, whatever the CSS layer does.
 let openId = $state<string | null>(null);
-
-const syncInert = (id: string | null) => {
-  const trigger = id
-    ? document.querySelector<HTMLElement>(`.project-summary[popovertarget="${id}"]`)
-    : null;
-  for (const el of document.querySelectorAll<HTMLElement>("a, button")) {
-    if (el === trigger || el.closest(".project-popover")) continue;
-    el.inert = Boolean(id);
-  }
-};
 
 // Mark whether the popover ended up above its trigger, so the origin and
 // shadow can follow the placement.
@@ -98,34 +88,31 @@ const markPlacement = (id: string) => {
   popover.classList.toggle("is-above", p.bottom <= s.top);
 };
 
-// Single entry point for the open state: the highlight, the dim, and the
-// inert lockout all derive from it.
-const setOpen = (next: string | null) => {
+// Opening one card closes the others.
+const setOpen = (id: string) => {
   for (const popover of document.querySelectorAll<HTMLElement>(".project-popover:popover-open")) {
-    if (popover.id !== next) popover.hidePopover();
+    if (popover.id !== id) popover.hidePopover();
   }
-  if (next === null) {
-    const active = document.activeElement;
-    if (active instanceof HTMLElement && active.matches(".project-summary")) active.blur();
-  }
-  openId = next;
-  syncInert(next);
-  if (next) markPlacement(next);
+  openId = id;
+  markPlacement(id);
 };
 
+// A popover closes itself. Clear the tracked state, but never hide another
+// open popover from here, or the close cascades into the popover being opened.
 const syncOpen = (event: Event) => {
   const target = event.target as HTMLElement;
   const newState = (event as Event & { newState?: string }).newState;
   if (newState === "open") setOpen(target.id);
-  else if (openId === target.id) setOpen(null);
+  else if (openId === target.id) openId = null;
 };
 
-const dismissOpen = () => setOpen(null);
-
-// The dim overlay closes the card on click, like the native backdrop would.
-const dismissOnClick = (node: HTMLElement) => {
-  node.addEventListener("click", dismissOpen);
-  return { destroy: () => node.removeEventListener("click", dismissOpen) };
+const dismissOpen = () => {
+  for (const popover of document.querySelectorAll<HTMLElement>(".project-popover:popover-open")) {
+    popover.hidePopover();
+  }
+  openId = null;
+  const active = document.activeElement;
+  if (active instanceof HTMLElement && active.matches(".project-summary")) active.blur();
 };
 
 onMount(() => {
@@ -144,7 +131,6 @@ onMount(() => {
   return () => {
     window.removeEventListener("scroll", onScroll, { capture: true });
     document.removeEventListener("pointerdown", onPointerDown, true);
-    syncInert(null);
   };
 });
 </script>
@@ -160,6 +146,8 @@ onMount(() => {
       >
     </h1>
   </header>
+
+  <hr class="projects-rule" />
 
   <div class="project-list">
     {#each visibleProjects as project, index}
@@ -231,6 +219,4 @@ onMount(() => {
     </a>
   </footer>
 
-  <div class="project-dim" class:visible={openId !== null} aria-hidden="true" use:dismissOnClick
-  ></div>
 </main>
