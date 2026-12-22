@@ -5,7 +5,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { type ActivityData, collectActivity } from "../worker/refresh";
 
-const snapshot = new URL("../src/activity.json", import.meta.url);
+const snapshot = new URL("../src/lib/activity.json", import.meta.url);
 const previous = await readFile(snapshot, "utf8")
   .then((text) => JSON.parse(text) as ActivityData)
   .catch(() => null);

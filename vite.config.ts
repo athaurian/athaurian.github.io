@@ -4,16 +4,16 @@ import { fileURLToPath } from "node:url";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 import { mdsvex } from "mdsvex";
 import { defineConfig, type Plugin } from "vite";
-import { isHiddenFixture } from "./src/fixtures.ts";
-import { katexOptions } from "./src/markdown.ts";
-import { formatTitle, pages, routes } from "./src/pages.ts";
+import { isHiddenFixture } from "./src/lib/fixtures.ts";
+import { katexOptions } from "./src/lib/markdown.ts";
+import { formatTitle, pages, routes } from "./src/lib/pages.ts";
 
 const origin = "https://athaurian.github.io";
 const buildDate = new Date().toISOString().slice(0, 10);
 
 // The palette is stored in one file. Inline it into the shell so the first paint is themed.
 function inlinePalette(): Plugin {
-  const palettePath = fileURLToPath(new URL("./src/palette.css", import.meta.url));
+  const palettePath = fileURLToPath(new URL("./src/styles/palette.css", import.meta.url));
 
   return {
     name: "inline-palette",

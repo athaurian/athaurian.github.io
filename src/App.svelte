@@ -1,15 +1,15 @@
 <script lang="ts">
 import { onMount } from "svelte";
-import About from "./About.svelte";
-import Gallery from "./Gallery.svelte";
-import Home from "./Home.svelte";
-import PageBar from "./PageBar.svelte";
-import Projects from "./Projects.svelte";
-import { formatTitle, pages, siteName } from "./pages";
-import { warmPageAssets } from "./preload";
-import { routeFromPath } from "./route";
-import Writing from "./Writing.svelte";
-import WritingPost from "./WritingPost.svelte";
+import PageBar from "./components/PageBar.svelte";
+import { formatTitle, pages, siteName } from "./lib/pages";
+import { warmPageAssets } from "./lib/preload";
+import { routeFromPath } from "./lib/route";
+import About from "./pages/About.svelte";
+import Gallery from "./pages/Gallery.svelte";
+import Home from "./pages/Home.svelte";
+import Projects from "./pages/Projects.svelte";
+import Writing from "./pages/Writing.svelte";
+import WritingPost from "./pages/WritingPost.svelte";
 
 const route = routeFromPath(window.location.pathname);
 

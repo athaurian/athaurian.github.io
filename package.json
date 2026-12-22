@@ -19,7 +19,7 @@
     "check:code": "biome check .",
     "fetch:activity": "bun scripts/fetch-activity.ts",
     "dev:worker": "wrangler dev --test-scheduled",
-    "deploy:worker": "wrangler deploy && bun scripts/fetch-activity.ts && wrangler kv key put activity --binding athaurian_activity --remote --path src/activity.json"
+    "deploy:worker": "wrangler deploy && bun scripts/fetch-activity.ts && wrangler kv key put activity --binding athaurian_activity --remote --path src/lib/activity.json"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.11",
