@@ -22,6 +22,33 @@ function groupId(repo: string): string {
   return `commits-${repo.replaceAll("/", "-")}`;
 }
 
+// The rail runs from the first marker to the last, so its insets follow the
+// item heights as they change between breakpoints.
+function rail(node: HTMLElement) {
+  const update = () => {
+    const items = [...node.children] as HTMLElement[];
+    const first = items[0];
+    const last = items.at(-1);
+    if (!first || !last) return;
+    const listRect = node.getBoundingClientRect();
+    const firstRect = first.getBoundingClientRect();
+    const lastRect = last.getBoundingClientRect();
+    node.style.setProperty(
+      "--rail-top",
+      `${firstRect.top - listRect.top + firstRect.height / 2}px`,
+    );
+    node.style.setProperty(
+      "--rail-bottom",
+      `${listRect.bottom - lastRect.bottom + lastRect.height / 2}px`,
+    );
+  };
+  update();
+  const observer = new ResizeObserver(update);
+  observer.observe(node);
+  for (const child of node.children) observer.observe(child);
+  return { destroy: () => observer.disconnect() };
+}
+
 // The owner prefix only adds information for repositories that are not mine.
 function repoTitle(repo: string): string {
   const [owner, name] = repo.split("/");
@@ -64,7 +91,7 @@ function exact(date: string): string {
     {#each groups as group (group.repo)}
       <section class="commit-group" aria-labelledby={groupId(group.repo)}>
         <h3 class="commit-repo" id={groupId(group.repo)}>{repoTitle(group.repo)}</h3>
-        <ol class="commit-list">
+        <ol class="commit-list" use:rail>
           {#each group.commits as commit (commit.sha)}
             <li class="commit-item">
               <a class="commit-message" href={commit.url} title={commit.message}>{commit.message}</a>

@@ -971,6 +971,11 @@ ol {
 }
 
 .commit-list {
+  /* Marker and rail share these sizes, so their centers cannot drift. */
+  --commit-marker: 5px;
+  --commit-rail: 1px;
+  position: relative;
+  isolation: isolate;
   display: grid;
   gap: var(--space-1);
   margin: 0;
@@ -978,25 +983,25 @@ ol {
   list-style: none;
 }
 
+/* One continuous rail behind the markers, like the Contents rail. The
+   action sets its insets from the first and last marker centers. */
+.commit-list::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: var(--rail-top, 0);
+  bottom: var(--rail-bottom, 0);
+  left: calc((var(--commit-marker) - var(--commit-rail)) / 2);
+  width: var(--commit-rail);
+  background-image: var(--rail-dash);
+}
+
 .commit-item {
-  position: relative;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: baseline;
   gap: var(--space-2);
   min-width: 0;
-}
-
-/* The marker-to-marker connector reuses the contents rail dashes. It runs
-   from one marker's edge to the next. */
-.commit-item:not(:last-child)::after {
-  content: "";
-  position: absolute;
-  top: calc(50% + 2px);
-  left: 1.5px;
-  width: 1px;
-  height: 100%;
-  background-image: var(--rail-dash);
 }
 
 /* The shared .prose li rule indents items, but the CSS marker should sit
@@ -1009,8 +1014,8 @@ li.commit-item {
 .commit-item::before {
   content: "";
   align-self: center;
-  width: 4px;
-  height: 4px;
+  width: var(--commit-marker);
+  height: var(--commit-marker);
   border-radius: 50%;
   background: var(--color-text-dim);
 }
@@ -1060,9 +1065,10 @@ li.commit-item {
     gap: 0 var(--space-2);
   }
 
-  /* Span both rows so the marker stays centered against the stacked stats. */
+  /* Span both rows so the marker stays centered against the stacked stats.
+     `-1` only counts explicit rows, so name the span instead. */
   .commit-item::before {
-    grid-row: 1 / -1;
+    grid-row: 1 / span 2;
   }
 
   .commit-stats {
