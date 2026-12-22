@@ -104,9 +104,7 @@ const updated = new Date(`${__BUILD_DATE__}T00:00:00Z`).toLocaleDateString("en-U
     <dl class="colophon">
       <dt>Repository</dt>
       <dd>
-        <a href="https://github.com/athaurian/athaurian.github.io"
-          >github.com/athaurian/athaurian.github.io</a
-        >
+        <a href="https://github.com/athaurian/athaurian.github.io">athaurian.github.io</a>
       </dd>
       <dt>Updated</dt>
       <dd><time datetime={__BUILD_DATE__}>{updated}</time></dd>
