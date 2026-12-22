@@ -10,6 +10,7 @@ import found404Shot from "./assets/projects/shots/404found.webp";
 import calibreCalpdfShot from "./assets/projects/shots/calibre-calpdf.webp";
 import dotfilesShot from "./assets/projects/shots/dotfiles.webp";
 import grafitShot from "./assets/projects/shots/grafit.webp";
+import GithubMark from "./GithubMark.svelte";
 import PageBar from "./PageBar.svelte";
 import { techIcons } from "./tech-icons";
 
@@ -138,13 +139,22 @@ onMount(() => {
 <main class="projects-page">
   <PageBar current="projects" />
 
-  <header>
+  <header class="projects-header">
     <h1>
       Projects
       <span class="project-count" aria-label={`${visibleProjects.length} projects`}
         >[{visibleProjects.length}]</span
       >
     </h1>
+    <a
+      class="projects-github-link"
+      href="https://github.com/athaurian"
+      target="_blank"
+      rel="noreferrer"
+    >
+      <GithubMark size={16} />
+      More of my work
+    </a>
   </header>
 
   <hr class="projects-rule" />
@@ -211,12 +221,5 @@ onMount(() => {
       </article>
     {/each}
   </div>
-
-  <footer class="projects-more">
-    <a class="projects-more-link" href="https://github.com/athaurian" target="_blank" rel="noreferrer">
-      ...see more on my GitHub
-      <ArrowUpRight size={16} aria-hidden="true" />
-    </a>
-  </footer>
 
 </main>

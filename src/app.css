@@ -871,6 +871,43 @@ ol {
   vertical-align: middle;
 }
 
+.projects-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.projects-header h1 {
+  margin: 0;
+}
+
+.projects-github-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-secondary);
+  font-family: var(--font-ui);
+  font-size: var(--font-size-small);
+  line-height: 1.4;
+  text-decoration: none;
+  text-underline-offset: var(--space-1);
+  transition: color var(--duration-hover) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .projects-github-link:hover {
+    color: var(--color-link-hover);
+    text-decoration: underline;
+  }
+}
+
+.projects-github-link:focus-visible {
+  color: var(--color-link-hover);
+  text-decoration: underline;
+}
+
 .projects-rule {
   margin: var(--space-3) 0 0;
   border: 0;
@@ -881,7 +918,7 @@ ol {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-5);
-  margin-top: var(--space-5);
+  margin-block: var(--space-5);
 }
 
 .project-card {
@@ -1158,33 +1195,6 @@ ol {
     transform var(--duration-hover) var(--ease-out);
 }
 
-.projects-more {
-  margin-top: var(--space-5);
-}
-
-.projects-more-link {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  color: var(--color-text-secondary);
-  font-family: var(--font-ui);
-  font-size: var(--font-size-small);
-  text-decoration: none;
-  transition: color var(--duration-hover) var(--ease-out);
-}
-
-.projects-more-link:hover {
-  color: var(--color-link-hover);
-}
-
-.projects-more-link svg {
-  transition: transform var(--duration-hover) var(--ease-out);
-}
-
-.projects-more-link:hover svg {
-  transform: translate(0.15em, -0.15em);
-}
-
 @media (max-width: 44rem) {
   .project-list {
     grid-template-columns: 1fr;
@@ -1405,6 +1415,7 @@ html.theme-switching .content {
 html.theme-switching body,
 html.theme-switching .theme-toggle,
 html.theme-switching .wallpaper-link,
+html.theme-switching .projects-github-link,
 html.theme-switching .page-bar-avatar-frame,
 html.theme-switching .project-summary,
 html.theme-switching .project-popover,
