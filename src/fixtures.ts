@@ -2,7 +2,7 @@
 // Set to true to list them in the index and build their pages again.
 const showWritingFixtures = false;
 
-// Slugs of the demo posts under src/content/writing.
+// Slugs of the demo posts under src/content/writing/fixtures.
 const writingFixtures = new Set([
   "improper-integrals-and-series",
   "math-in-tables-and-descriptions",

@@ -20,7 +20,10 @@ interface WritingModule {
 }
 
 // Every post is a compiled Svelte component, so a post may embed components too.
-const modules = import.meta.glob<WritingModule>("/src/content/writing/*.md", { eager: true });
+const modules = import.meta.glob<WritingModule>(
+  ["/src/content/writing/*.md", "/src/content/writing/fixtures/*.md"],
+  { eager: true },
+);
 
 export const posts: WritingPost[] = Object.entries(modules)
   .map(([path, module]) => ({

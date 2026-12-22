@@ -16,6 +16,9 @@ dist
 # Local-only
 style-guide.md
 
+# Local demo posts for the Writing pipeline
+src/content/writing/fixtures/
+
 # Local review notes
 notes/
 
