@@ -16,7 +16,10 @@
     "format": "biome format --write . && prettier --write .",
     "format:check": "biome format . && prettier --check .",
     "lint": "biome lint .",
-    "check:code": "biome check ."
+    "check:code": "biome check .",
+    "fetch:activity": "bun scripts/fetch-activity.ts",
+    "dev:worker": "wrangler dev --test-scheduled",
+    "deploy:worker": "wrangler deploy && bun scripts/fetch-activity.ts && wrangler kv key put activity --binding athaurian_activity --remote --path src/activity.json"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.11",
@@ -27,7 +30,8 @@
     "svelte": "^5.61.0",
     "svelte-check": "^4.7.8",
     "typescript": "^6.0.3",
-    "vite": "^8.4.2"
+    "vite": "^8.4.2",
+    "wrangler": "^4.177.0"
   },
   "dependencies": {
     "@lucide/svelte": "^1.33.0",

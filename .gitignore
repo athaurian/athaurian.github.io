@@ -19,6 +19,10 @@ style-guide.md
 # Local demo posts for the Writing pipeline
 src/content/writing/fixtures/
 
+# Wrangler local state and dev secrets
+.wrangler/
+.dev.vars
+
 # Local review notes
 notes/
 
