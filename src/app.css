@@ -1227,9 +1227,13 @@ ol {
   justify-content: center;
   width: 2rem;
   height: 2rem;
-  border: 1px solid var(--color-divider);
-  background: var(--color-bg);
-  color: var(--color-text-primary);
+  /* White on a blurred, darkened backdrop, legible over any image. */
+  border: 1px solid rgb(255 255 255 / 35%);
+  background: rgb(0 0 0 / 25%);
+  -webkit-backdrop-filter: blur(6px) brightness(0.55);
+  backdrop-filter: blur(6px) brightness(0.55);
+  box-shadow: 0 2px 10px var(--color-shadow);
+  color: #fff;
   opacity: 0;
   transform: translateY(0.25rem);
   transition:
