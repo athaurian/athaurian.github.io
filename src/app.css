@@ -64,6 +64,12 @@
   --duration-base: 200ms;
   --duration-page: 240ms;
   --duration-avatar: 280ms;
+  /* One dash treatment for the contents rail and the commit timeline. */
+  --rail-dash: repeating-linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--color-divider) 60%, transparent) 0 3px,
+    transparent 3px 6px
+  );
 }
 
 :root:has(.writing-post) {
@@ -893,6 +899,175 @@ ol {
   font-size: var(--font-size-detail);
   line-height: 1.5;
   overflow-wrap: anywhere;
+}
+
+/* --- About activity --- */
+.activity {
+  display: grid;
+  /* Keep the wide heatmap scrolling inside its own container. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.contribution-scroll {
+  overflow-x: auto;
+}
+
+.contribution-grid {
+  display: grid;
+  grid-template-rows: repeat(7, auto);
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 3px;
+  min-width: 30rem;
+}
+
+.contribution-day {
+  aspect-ratio: 1;
+  border-radius: 2px;
+  background: color-mix(in oklab, var(--color-divider) 60%, var(--color-bg));
+}
+
+.contribution-day[data-level="1"] {
+  background: color-mix(in oklab, var(--tone) 30%, var(--color-bg));
+}
+
+.contribution-day[data-level="2"] {
+  background: color-mix(in oklab, var(--tone) 50%, var(--color-bg));
+}
+
+.contribution-day[data-level="3"] {
+  background: color-mix(in oklab, var(--tone) 72%, var(--color-bg));
+}
+
+.contribution-day[data-level="4"] {
+  background: var(--tone);
+}
+
+.contribution-total {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-dim);
+  font-family: var(--font-ui);
+  font-size: var(--font-size-caption);
+}
+
+.commit-groups {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.commit-group {
+  display: grid;
+  gap: var(--space-2);
+}
+
+/* Beats the .prose h3 styling for a compact group heading. */
+.commit-group .commit-repo {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-family: var(--font-serif);
+  font-size: var(--font-size-detail);
+  line-height: 1.4;
+}
+
+.commit-list {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.commit-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+/* The marker-to-marker connector reuses the contents rail dashes. It runs
+   from one marker's edge to the next. */
+.commit-item:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: calc(50% + 2px);
+  left: 1.5px;
+  width: 1px;
+  height: 100%;
+  background-image: var(--rail-dash);
+}
+
+/* The shared .prose li rule indents items, but the CSS marker should sit
+   directly under the repository heading. */
+li.commit-item {
+  padding-left: 0;
+}
+
+/* The commit marker is drawn in CSS, not as a text bullet. */
+.commit-item::before {
+  content: "";
+  align-self: center;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--color-text-dim);
+}
+
+.commit-time {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.commit-files {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.commit-stats {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-dim);
+  font-family: var(--font-ui);
+  font-size: var(--font-size-caption);
+  white-space: nowrap;
+}
+
+.commit-add {
+  color: var(--color-diff-add);
+}
+
+.commit-del {
+  color: var(--color-diff-del);
+}
+
+.commit-message {
+  overflow: hidden;
+  color: var(--color-text-secondary);
+  font-family: var(--font-ui);
+  font-size: var(--font-size-small);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 44rem) {
+  .commit-item {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0 var(--space-2);
+  }
+
+  /* Span both rows so the marker stays centered against the stacked stats. */
+  .commit-item::before {
+    grid-row: 1 / -1;
+  }
+
+  .commit-stats {
+    grid-column: 2;
+  }
 }
 
 /* --- Projects page --- */
@@ -1853,11 +2028,7 @@ html.theme-switching .connect-links button {
   top: 0;
   left: calc(var(--rail-x) - var(--rail-width) / 2);
   width: var(--rail-width);
-  background-image: repeating-linear-gradient(
-    to bottom,
-    color-mix(in srgb, var(--color-divider) 60%, transparent) 0 3px,
-    transparent 3px 6px
-  );
+  background-image: var(--rail-dash);
 }
 
 .toc-stop {

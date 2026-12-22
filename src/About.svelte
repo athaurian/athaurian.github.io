@@ -1,5 +1,6 @@
 <!-- About page. Edit the copy below. -->
 <script lang="ts">
+import Activity from "./Activity.svelte";
 import PageBar from "./PageBar.svelte";
 import { stackGroups } from "./tools.js";
 import UiMark from "./UiMark.svelte";
@@ -64,6 +65,9 @@ const updated = new Date(`${__BUILD_DATE__}T00:00:00Z`).toLocaleDateString("en-U
       still very much a work in progress. It took ages to get right, and it's
       been worth every minute.
     </p>
+
+    <h2>Activity</h2>
+    <Activity />
 
     <h2>Tech</h2>
     <div class="stack">

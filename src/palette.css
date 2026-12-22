@@ -11,6 +11,8 @@
   --color-institution: #553c00;
   --color-logo: #b8860b;
   --color-shadow: rgb(0 0 0 / 18%);
+  --color-diff-add: #1a7f37;
+  --color-diff-del: #cf222e;
   /* Blur is baked in (16px light, 26px dark). The banner uses the sharp original, pre-cropped. */
   --wallpaper: url("/wallpaper-light.webp");
   --wallpaper-banner: url("/wallpaper-light-banner.webp");
@@ -29,6 +31,8 @@
   --color-institution: #d6a53b;
   --color-logo: #f4bc45;
   --color-shadow: rgb(0 0 0 / 55%);
+  --color-diff-add: #3fb950;
+  --color-diff-del: #f85149;
   --wallpaper: url("/wallpaper-dark.webp");
   --wallpaper-banner: url("/wallpaper-dark-banner.webp");
   --watermark-opacity: 0.42;
