@@ -1,0 +1,17 @@
+# Biome formats code, styles, and configuration. Prettier owns Markdown and HTML.
+*.svelte
+*.ts
+*.js
+*.mjs
+*.cjs
+*.css
+*.json
+*.jsonc
+*.yml
+*.yaml
+*.svg
+*.toml
+*.lock
+node_modules
+dist
+architecture

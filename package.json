@@ -13,7 +13,8 @@
     "check": "svelte-check --tsconfig ./tsconfig.json",
     "build": "vite build",
     "preview": "vite preview",
-    "format": "biome format --write .",
+    "format": "biome format --write . && prettier --write .",
+    "format:check": "biome format . && prettier --check .",
     "lint": "biome lint .",
     "check:code": "biome check ."
   },
@@ -22,6 +23,7 @@
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@types/node": "^24.19.5",
     "mdsvex": "^1.2.0",
+    "prettier": "^3.10.3",
     "svelte": "^5.61.0",
     "svelte-check": "^4.7.8",
     "typescript": "^6.0.3",

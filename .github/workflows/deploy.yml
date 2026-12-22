@@ -35,6 +35,12 @@ jobs:
       - name: Check types and accessibility
         run: npm run check
 
+      - name: Lint code
+        run: npm run check:code
+
+      - name: Check formatting
+        run: npm run format:check
+
       - name: Build site
         run: npm run build
 
