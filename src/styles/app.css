@@ -2,7 +2,7 @@
   --font-serif: "Merriweather", Georgia, serif;
   --font-family: var(--font-serif);
   --font-ui: "Geist", system-ui, sans-serif;
-  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --font-weight-normal: 400;
   --font-weight-medium: 500;
   --font-weight-bold: 700;

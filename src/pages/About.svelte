@@ -111,7 +111,7 @@ const updated = new Date(`${__BUILD_DATE__}T00:00:00Z`).toLocaleDateString("en-U
       <dt>Built with</dt>
       <dd>Svelte / Vite / GitHub Pages</dd>
       <dt>Typefaces</dt>
-      <dd>Geist / Merriweather</dd>
+      <dd>Geist / Geist Mono / Merriweather</dd>
     </dl>
 
     <hr />
