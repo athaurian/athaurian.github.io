@@ -6,10 +6,12 @@ import found404Icon from "./assets/projects/404found.svg?raw";
 import calibreCalpdfIcon from "./assets/projects/calibre-calpdf.svg?raw";
 import dotfilesIcon from "./assets/projects/dotfiles.svg?raw";
 import grafitIcon from "./assets/projects/grafit.svg?raw";
+import lemmaIcon from "./assets/projects/lemma.svg?raw";
 import found404Shot from "./assets/projects/shots/404found.webp";
 import calibreCalpdfShot from "./assets/projects/shots/calibre-calpdf.webp";
 import dotfilesShot from "./assets/projects/shots/dotfiles.webp";
 import grafitShot from "./assets/projects/shots/grafit.webp";
+import lemmaShot from "./assets/projects/shots/lemma.webp";
 import GithubMark from "./GithubMark.svelte";
 import PageBar from "./PageBar.svelte";
 import { techIcons } from "./tech-icons";
@@ -44,6 +46,16 @@ const projects: Project[] = [
     link: "https://athaurian.github.io/grafit/",
     icon: grafitIcon,
     shot: grafitShot,
+  },
+  {
+    label: "lemma",
+    summary: "A math archive of past papers and course material",
+    description:
+      "Lemma is an extensive collection of past papers and course materials for mathematics courses at Fasilkom UI. I created it to make the work put into studying useful beyond a single semester. Each problem is accompanied by a typeset solution, with its original wording and numbering preserved.",
+    stack: ["Astro", "TypeScript", "KaTeX"],
+    link: "https://athaurian.github.io/lemma/",
+    icon: lemmaIcon,
+    shot: lemmaShot,
   },
   {
     label: "404found",
