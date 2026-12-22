@@ -9,9 +9,12 @@ import grafitIcon from "./assets/projects/grafit.svg?raw";
 import lemmaIcon from "./assets/projects/lemma.svg?raw";
 import found404Shot from "./assets/projects/shots/404found.webp";
 import calibreCalpdfShot from "./assets/projects/shots/calibre-calpdf.webp";
-import dotfilesShot from "./assets/projects/shots/dotfiles.webp";
-import grafitShot from "./assets/projects/shots/grafit.webp";
-import lemmaShot from "./assets/projects/shots/lemma.webp";
+import dotfilesDarkShot from "./assets/projects/shots/dotfiles-dark.webp";
+import dotfilesShot from "./assets/projects/shots/dotfiles-light.webp";
+import grafitDarkShot from "./assets/projects/shots/grafit-dark.webp";
+import grafitShot from "./assets/projects/shots/grafit-light.webp";
+import lemmaDarkShot from "./assets/projects/shots/lemma-dark.webp";
+import lemmaShot from "./assets/projects/shots/lemma-light.webp";
 import GithubMark from "./GithubMark.svelte";
 import PageBar from "./PageBar.svelte";
 import { techIcons } from "./tech-icons";
@@ -24,6 +27,7 @@ interface Project {
   link: string;
   icon: string;
   shot?: string;
+  shotDark?: string;
 }
 
 const projects: Project[] = [
@@ -36,6 +40,7 @@ const projects: Project[] = [
     link: "https://athaurian.github.io/dotfiles/",
     icon: dotfilesIcon,
     shot: dotfilesShot,
+    shotDark: dotfilesDarkShot,
   },
   {
     label: "grafit",
@@ -46,6 +51,7 @@ const projects: Project[] = [
     link: "https://athaurian.github.io/grafit/",
     icon: grafitIcon,
     shot: grafitShot,
+    shotDark: grafitDarkShot,
   },
   {
     label: "lemma",
@@ -56,6 +62,7 @@ const projects: Project[] = [
     link: "https://athaurian.github.io/lemma/",
     icon: lemmaIcon,
     shot: lemmaShot,
+    shotDark: lemmaDarkShot,
   },
   {
     label: "404found",
@@ -181,14 +188,33 @@ onMount(() => {
           rel="noreferrer"
           aria-label={`Open ${project.label}`}
         >
-          <img
-            class="project-thumb"
-            src={project.shot}
-            alt=""
-            loading="eager"
-            decoding="sync"
-            fetchpriority="high"
-          />
+          {#if project.shotDark}
+            <img
+              class="project-thumb project-thumb-light"
+              src={project.shot}
+              alt=""
+              loading="eager"
+              decoding="sync"
+              fetchpriority="high"
+            />
+            <img
+              class="project-thumb project-thumb-dark"
+              src={project.shotDark}
+              alt=""
+              loading="eager"
+              decoding="sync"
+              fetchpriority="high"
+            />
+          {:else}
+            <img
+              class="project-thumb"
+              src={project.shot}
+              alt=""
+              loading="eager"
+              decoding="sync"
+              fetchpriority="high"
+            />
+          {/if}
           <span class="project-media-arrow" aria-hidden="true">
             <ArrowUpRight size={16} />
           </span>

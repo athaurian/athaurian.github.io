@@ -1159,6 +1159,18 @@ ol {
   transition: transform var(--duration-page) var(--ease-out);
 }
 
+.project-thumb-dark {
+  display: none;
+}
+
+[data-theme="dark"] .project-thumb-light {
+  display: none;
+}
+
+[data-theme="dark"] .project-thumb-dark {
+  display: block;
+}
+
 @media (hover: hover) {
   .project-media:hover .project-thumb {
     transform: scale(1.03);
