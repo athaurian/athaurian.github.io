@@ -1,8 +1,10 @@
+import { showGallery } from "./features";
+
 export const siteName = "athaurian";
 const titleSeparator = " - ";
 
 interface Route {
-  name: "about" | "projects" | "writing";
+  name: "about" | "projects" | "writing" | "gallery";
   path: string;
   title: string;
   description: string;
@@ -19,7 +21,7 @@ interface PageMeta {
 
 // One ordered route table feeds the router, the nav links and the page metadata.
 // `path` keeps its trailing slash because that is the URL GitHub Pages serves.
-export const routes: Route[] = [
+const allRoutes: Route[] = [
   {
     name: "about",
     path: "/about/",
@@ -41,10 +43,19 @@ export const routes: Route[] = [
     description: "Writing by athaurian.",
     indexNote: "Notes and longer pieces.",
   },
+  {
+    name: "gallery",
+    path: "/gallery/",
+    title: "Gallery",
+    description: "Scenery photos from Unsplash.",
+    indexNote: "Scenes I like to look at.",
+  },
 ];
 
+export const routes = allRoutes.filter((route) => route.name !== "gallery" || showGallery);
+
 const routePages = {} as Record<RouteName, PageMeta>;
-for (const route of routes) routePages[route.name] = route;
+for (const route of allRoutes) routePages[route.name] = route;
 
 export const pages: Record<RouteName | "missing", PageMeta> = {
   ...routePages,

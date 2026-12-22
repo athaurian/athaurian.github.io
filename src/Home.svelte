@@ -1,10 +1,10 @@
 <!-- Home: the identity rail and the site index. -->
 <script lang="ts">
-import { FolderGit2, PenLine, UserRound } from "@lucide/svelte";
+import { Camera, FolderGit2, PenLine, UserRound } from "@lucide/svelte";
 import Identity from "./Identity.svelte";
 import { routes } from "./pages";
 
-const icons = { about: UserRound, projects: FolderGit2, writing: PenLine };
+const icons = { about: UserRound, projects: FolderGit2, writing: PenLine, gallery: Camera };
 </script>
 
 <main class="split home">

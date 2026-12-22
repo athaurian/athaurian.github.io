@@ -1,6 +1,7 @@
 <script lang="ts">
 import { onMount } from "svelte";
 import About from "./About.svelte";
+import Gallery from "./Gallery.svelte";
 import Home from "./Home.svelte";
 import PageBar from "./PageBar.svelte";
 import Projects from "./Projects.svelte";
@@ -64,6 +65,8 @@ onMount(() => {
     <Projects />
   {:else if route.name === 'writing'}
     <Writing />
+  {:else if route.name === 'gallery'}
+    <Gallery />
   {:else if route.name === 'writing-post'}
     <WritingPost slug={route.slug} />
   {:else}
