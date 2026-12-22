@@ -1,15 +1,22 @@
 <script lang="ts">
 import { ArrowLeft, List, X } from "@lucide/svelte";
+import katex from "katex";
 import { onMount, tick } from "svelte";
 import PageBar from "../components/PageBar.svelte";
 import { reveal } from "../lib/flash";
+import { katexOptions } from "../lib/markdown";
 import { formatTitle } from "../lib/pages";
 import { findPost, formatDate } from "../lib/writing";
 import "katex/dist/katex.min.css";
 
+interface TocPart {
+  kind: "text" | "code" | "math";
+  value: string;
+}
+
 interface TocEntry {
   id: string;
-  text: string;
+  parts: TocPart[];
   depth: number;
   section: string | null;
 }
@@ -34,19 +41,82 @@ let activeSectionId = $derived.by(() => {
 
 interface Station {
   id: string;
+  x: number;
   y: number;
+}
+
+// A rail through the stations: straight runs, with a short S where the x
+// changes, so a nested entry gets a rounded step instead of a long diagonal.
+function railThrough(points: Station[]): string {
+  if (points.length < 2) return "";
+  const round = (value: number) => Math.round(value * 100) / 100;
+  let path = `M${round(points[0].x)},${round(points[0].y)}`;
+  for (let index = 1; index < points.length; index += 1) {
+    const from = points[index - 1];
+    const to = points[index];
+    const dy = to.y - from.y;
+    if (to.x === from.x || dy <= 0) {
+      path += `L${round(to.x)},${round(to.y)}`;
+      continue;
+    }
+    const radius = Math.min(dy / 2, 12);
+    const middle = (from.y + to.y) / 2;
+    path += `L${round(from.x)},${round(middle - radius)}`;
+    path += `C${round(from.x)},${round(middle)} ${round(to.x)},${round(middle)} ${round(to.x)},${round(middle + radius)}`;
+    path += `L${round(to.x)},${round(to.y)}`;
+  }
+  return path;
+}
+
+// Headings mix text, code and rendered KaTeX, so split them into parts for
+// the Contents label.
+function tocParts(heading: HTMLElement): TocPart[] {
+  const body = heading.querySelector(".flash-text") ?? heading;
+  const parts: TocPart[] = [];
+  const push = (kind: TocPart["kind"], value: string) => {
+    const text = kind === "text" ? value.replace(/\s+/g, " ") : value;
+    if (!text) return;
+    const last = parts.at(-1);
+    if (last?.kind === kind) last.value += text;
+    else parts.push({ kind, value: text });
+  };
+  const walk = (node: Node) => {
+    if (node.nodeType === Node.TEXT_NODE) {
+      push("text", node.textContent ?? "");
+      return;
+    }
+    if (!(node instanceof HTMLElement)) return;
+    if (node.classList.contains("katex")) {
+      const tex = node.querySelector('annotation[encoding="application/x-tex"]')?.textContent;
+      push("math", tex ?? node.textContent ?? "");
+      return;
+    }
+    if (node.tagName === "CODE") {
+      push("code", node.textContent ?? "");
+      return;
+    }
+    for (const child of node.childNodes) walk(child);
+  };
+  walk(body);
+  const first = parts[0];
+  if (first?.kind === "text") first.value = first.value.trimStart();
+  const last = parts.at(-1);
+  if (last?.kind === "text") last.value = last.value.trimEnd();
+  return parts.filter((part) => part.value);
 }
 
 // Draft, adapted from the fumadocs TOC indicator on docs.subq.ai: a dashed
 // rail with one dot per entry.
 let stations = $state<Station[]>([]);
-const railHeight = $derived(stations.at(-1)?.y ?? 0);
+const railPath = $derived(railThrough(stations));
 const measureStations = () => {
   if (!tocList) return;
   stations = [...tocList.querySelectorAll<HTMLElement>("li")]
     .filter((row) => row.offsetParent !== null)
     .map((row) => ({
       id: decodeURIComponent(row.querySelector("a")?.hash.slice(1) ?? ""),
+      // Text left edge: a nested entry pulls its dot and the rail.
+      x: row.offsetLeft + Number.parseFloat(getComputedStyle(row).paddingLeft),
       y: row.offsetTop + row.offsetHeight / 2,
     }));
 };
@@ -134,7 +204,7 @@ $effect(() => {
     if (depth === 2) section = heading.id;
     return {
       id: heading.id,
-      text: (heading.querySelector(".flash-text")?.textContent ?? "").trim(),
+      parts: tocParts(heading),
       depth,
       section,
     };
@@ -282,13 +352,16 @@ $effect(() => {
           </div>
           <div class="toc-list" bind:this={tocList}>
             {#if stations.length > 1}
-              <span class="toc-rail" aria-hidden="true" style:height={`${railHeight}px`}></span>
+              <svg class="toc-rail" aria-hidden="true">
+                <path d={railPath}></path>
+              </svg>
               {#each stations as station}
                 <span
                   class="toc-stop"
                   class:toc-stop--current={station.id === activeId}
                   aria-hidden="true"
                   style:top={`${station.y}px`}
+                  style:left={`calc(var(--rail-x) + ${station.x}px - 2.5px)`}
                 ></span>
               {/each}
             {/if}
@@ -303,7 +376,19 @@ $effect(() => {
                     onclick={flashContents}
                     aria-current={activeId === entry.id ? "location" : undefined}
                   >
-                    <span class="flash-text">{entry.text}</span>
+                    <span class="flash-text">
+                      {#each entry.parts as part}
+                        {#if part.kind === "math"}
+                          <span class="math math-inline" translate="no"
+                            >{@html katex.renderToString(part.value, katexOptions)}</span
+                          >
+                        {:else if part.kind === "code"}
+                          <code>{part.value}</code>
+                        {:else}
+                          {part.value}
+                        {/if}
+                      {/each}
+                    </span>
                   </a>
                 </li>
               {/each}

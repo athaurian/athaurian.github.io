@@ -65,10 +65,12 @@
   --duration-page: 240ms;
   --duration-avatar: 280ms;
   /* One dash treatment for the contents rail and the commit timeline. */
+  --rail-dash-color: color-mix(in srgb, var(--color-divider) 60%, transparent);
+  --rail-dash-length: 3px;
   --rail-dash: repeating-linear-gradient(
     to bottom,
-    color-mix(in srgb, var(--color-divider) 60%, transparent) 0 3px,
-    transparent 3px 6px
+    var(--rail-dash-color) 0 var(--rail-dash-length),
+    transparent var(--rail-dash-length) calc(var(--rail-dash-length) * 2)
   );
 }
 
@@ -788,6 +790,7 @@ ol {
   font-family: var(--font-serif);
   font-size: var(--font-size-heading);
   line-height: 1.4;
+  overflow-wrap: break-word;
 }
 
 .prose h3 {
@@ -796,6 +799,7 @@ ol {
   font-family: var(--font-serif);
   font-size: 1.0625rem;
   line-height: 1.4;
+  overflow-wrap: break-word;
 }
 
 .prose hr {
@@ -2028,13 +2032,22 @@ html.theme-switching .connect-links button {
 }
 
 /* Adapted from the fumadocs TOC indicator: all of it is inside the nav padding,
-   so the text keeps its full width. */
+   so the text keeps its full width. The path runs through the stations,
+   bending toward nested entries. */
 .toc-rail {
   position: absolute;
   top: 0;
-  left: calc(var(--rail-x) - var(--rail-width) / 2);
-  width: var(--rail-width);
-  background-image: var(--rail-dash);
+  left: var(--rail-x);
+  width: calc(100% - var(--rail-x));
+  height: 100%;
+  pointer-events: none;
+}
+
+.toc-rail path {
+  fill: none;
+  stroke: var(--rail-dash-color);
+  stroke-width: var(--rail-width);
+  stroke-dasharray: var(--rail-dash-length) var(--rail-dash-length);
 }
 
 .toc-stop {
@@ -2060,20 +2073,30 @@ html.theme-switching .connect-links button {
   list-style: none;
 }
 
-/* Section groups get air, the rows inside a group stay tight. */
-.post-toc li[data-depth="2"]:not(:first-child) {
-  margin-top: var(--space-2);
-}
-
 .post-toc li[data-depth="3"] {
   padding-left: var(--space-4);
+}
+
+/* Every row gets the same air, and only a new h2 group gets more. */
+.post-toc li[data-depth]:not(:first-child) {
+  margin-top: var(--space-1);
+}
+
+.post-toc li[data-depth="2"] + li[data-depth="2"] {
+  margin-top: var(--space-2);
 }
 
 .post-toc a {
   color: var(--color-text-secondary);
   line-height: 1.4;
+  overflow-wrap: anywhere;
   text-decoration: none;
   transition: color var(--duration-hover) var(--ease-out);
+}
+
+.post-toc code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
 }
 
 .post-toc a:hover {
