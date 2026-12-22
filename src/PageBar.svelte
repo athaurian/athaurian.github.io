@@ -2,6 +2,7 @@
 <script lang="ts">
 import { type RouteName, routes } from "./pages";
 import ThemeToggle from "./ThemeToggle.svelte";
+import WallpaperLink from "./WallpaperLink.svelte";
 
 let { current }: { current?: RouteName } = $props();
 </script>
@@ -18,6 +19,7 @@ let { current }: { current?: RouteName } = $props();
         <a href={route.path} aria-current={current === route.name ? 'page' : undefined}>{route.title}</a>
       {/each}
     </nav>
+    <WallpaperLink />
     <ThemeToggle />
   </div>
 </header>

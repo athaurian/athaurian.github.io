@@ -542,7 +542,7 @@ p {
 
 .site-nav {
   display: flex;
-  gap: var(--space-4);
+  gap: var(--space-5);
   font-family: var(--font-ui);
   font-size: var(--font-size-small);
 }
@@ -559,10 +559,11 @@ p {
 .page-bar-actions {
   display: flex;
   align-items: center;
-  gap: var(--space-4);
+  gap: var(--space-5);
 }
 
-.theme-toggle {
+.theme-toggle,
+.wallpaper-link {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -570,21 +571,25 @@ p {
   border: 0;
   background: none;
   color: var(--color-text-dim);
+  text-decoration: none;
   cursor: pointer;
   transition: color var(--duration-hover) var(--ease-out);
 }
 
-.theme-toggle svg {
+.theme-toggle svg,
+.wallpaper-link svg {
   display: block;
 }
 
 @media (hover: hover) {
-  .theme-toggle:hover {
+  .theme-toggle:hover,
+  .wallpaper-link:hover {
     color: var(--color-text-primary);
   }
 }
 
-.theme-toggle:focus-visible {
+.theme-toggle:focus-visible,
+.wallpaper-link:focus-visible {
   color: var(--color-text-primary);
 }
 
@@ -1399,6 +1404,7 @@ html.theme-switching .content {
 
 html.theme-switching body,
 html.theme-switching .theme-toggle,
+html.theme-switching .wallpaper-link,
 html.theme-switching .page-bar-avatar-frame,
 html.theme-switching .project-summary,
 html.theme-switching .project-popover,
