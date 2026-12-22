@@ -18,10 +18,25 @@ const updated = new Date(`${__BUILD_DATE__}T00:00:00Z`).toLocaleDateString("en-U
   <header>
     <h1>About</h1>
     <p class="intro">
-      Hi. My name is Ilham, and I'm a CS undergraduate @ <span
+      Hi, I'm <strong>Ilham</strong>, and I'm a CS undergraduate @ <span
         class="institution"
         ><UiMark /> Universitas Indonesia</span
-      >.
+      >. You can also call me <strong>Ian</strong> in person. (I'm perfectly fine
+      with either.)
+    </p>
+    <p class="intro">
+      I go by
+      <img
+        class="intro-avatar"
+        src="/pfp.webp"
+        alt=""
+        width="40"
+        height="40"
+        decoding="async"
+      />
+      <strong>athaurian</strong> online, which is the username I use consistently
+      across platforms. I've been fortunate that it's available pretty much
+      everywhere.
     </p>
     <p class="intro">
       Most of what I make is for my own use. I like to think that the process
@@ -43,7 +58,7 @@ const updated = new Date(`${__BUILD_DATE__}T00:00:00Z`).toLocaleDateString("en-U
     <p>HMU if we have anything in common. :D</p>
     <h2>My stuff</h2>
     <p>
-      I've collected my projects on the <a href="/projects/">Projects page</a>.
+      I've collected my projects on the <a href="/projects/">Projects page</a> (duh).
       The most complex thing I've built so far is my
       <a href="https://github.com/athaurian/dotfiles">desktop setup</a>, and it's
       still very much a work in progress. It took ages to get right, and it's

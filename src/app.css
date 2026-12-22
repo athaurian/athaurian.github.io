@@ -606,6 +606,17 @@ p {
   font-weight: var(--font-weight-medium);
 }
 
+.intro-avatar {
+  display: inline-block;
+  width: 1.1em;
+  height: 1.1em;
+  margin-inline: 0.1em;
+  border: 1px solid var(--color-divider);
+  border-radius: 50%;
+  object-fit: cover;
+  vertical-align: middle;
+}
+
 ul,
 ol {
   margin: 0;
