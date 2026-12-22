@@ -5,6 +5,7 @@ const showWritingFixtures = false;
 // Slugs of the demo posts under src/content/writing/fixtures.
 const writingFixtures = new Set([
   "improper-integrals-and-series",
+  "long-headings",
   "math-in-tables-and-descriptions",
   "surfaces-in-three-dimensions",
 ]);
