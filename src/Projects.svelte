@@ -185,8 +185,9 @@ onMount(() => {
             class="project-thumb"
             src={project.shot}
             alt=""
-            loading={index < 3 ? "eager" : "lazy"}
-            decoding="async"
+            loading="eager"
+            decoding="sync"
+            fetchpriority="high"
           />
           <span class="project-media-arrow" aria-hidden="true">
             <ArrowUpRight size={16} />
