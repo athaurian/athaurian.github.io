@@ -28,7 +28,7 @@ function repoTitle(repo: string): string {
   return owner === githubUser ? (name ?? repo) : repo;
 }
 
-// Compact relative time, keeping the largest two units: 2h14m, 3d5h, 4mo.
+// Compact relative time, keeping the largest two units: 2h14m, 3d5h, 4mo3d.
 function ago(date: string): string {
   const seconds = Math.max(0, (Date.now() - new Date(date).getTime()) / 1000);
   const minutes = Math.floor(seconds / 60);
@@ -44,8 +44,14 @@ function ago(date: string): string {
     const rest = hours % 24;
     return `${days}d${rest ? `${rest}h` : ""} ago`;
   }
-  const months = Math.floor(days / 30);
-  return months < 12 ? `${months}mo ago` : `${Math.floor(days / 365)}y ago`;
+  if (days < 365) {
+    const months = Math.floor(days / 30);
+    const rest = days % 30;
+    return `${months}mo${rest ? `${rest}d` : ""} ago`;
+  }
+  const years = Math.floor(days / 365);
+  const restMonths = Math.floor((days % 365) / 30);
+  return `${years}y${restMonths ? `${restMonths}mo` : ""} ago`;
 }
 
 function exact(date: string): string {
