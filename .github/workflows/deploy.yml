@@ -41,6 +41,14 @@ jobs:
       - name: Check formatting
         run: npm run format:check
 
+      # Fallback for visitors who cannot reach the Worker. A failed refresh
+      # keeps the committed snapshot instead of failing the deploy.
+      - name: Refresh activity snapshot
+        run: bun run fetch:activity
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Build site
         run: npm run build
 
