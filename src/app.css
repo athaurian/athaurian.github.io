@@ -620,13 +620,6 @@ ol {
   margin-top: var(--space-1);
 }
 
-.item-meta {
-  display: block;
-  color: var(--color-text-dim);
-  font-size: var(--font-size-caption);
-  line-height: 1.35;
-}
-
 .item-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));

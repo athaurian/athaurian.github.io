@@ -1,6 +1,6 @@
 // Demo posts that exercise the Writing pipeline (math, plots, tables).
 // Set to true to list them in the index and build their pages again.
-export const showWritingFixtures = false;
+const showWritingFixtures = false;
 
 // Slugs of the demo posts under src/content/writing.
 const writingFixtures = new Set([
