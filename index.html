@@ -4,24 +4,39 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Hi, I'm athaurian. I'm a CS undergrad at Universitas Indonesia, and I like making things for my own use." />
+    <meta
+      name="description"
+      content="Hi, I'm athaurian. I'm a CS undergrad at Universitas Indonesia, and I like making things for my own use."
+    />
     <link rel="canonical" href="https://athaurian.github.io/" />
     <meta property="og:title" content="athaurian" />
-    <meta property="og:description" content="Hi, I'm athaurian. I'm a CS undergrad at Universitas Indonesia, and I like making things for my own use." />
+    <meta
+      property="og:description"
+      content="Hi, I'm athaurian. I'm a CS undergrad at Universitas Indonesia, and I like making things for my own use."
+    />
     <meta property="og:image" content="https://athaurian.github.io/og.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="White plum blossoms in watercolor beside white blossoms on a black background" />
+    <meta
+      property="og:image:alt"
+      content="White plum blossoms in watercolor beside white blossoms on a black background"
+    />
     <meta property="og:url" content="https://athaurian.github.io/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="athaurian" />
     <meta property="og:locale" content="en_US" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="athaurian" />
-    <meta name="twitter:description" content="Hi, I'm athaurian. I'm a CS undergrad at Universitas Indonesia, and I like making things for my own use." />
+    <meta
+      name="twitter:description"
+      content="Hi, I'm athaurian. I'm a CS undergrad at Universitas Indonesia, and I like making things for my own use."
+    />
     <meta name="twitter:image" content="https://athaurian.github.io/og.jpg" />
-    <meta name="twitter:image:alt" content="White plum blossoms in watercolor beside white blossoms on a black background" />
+    <meta
+      name="twitter:image:alt"
+      content="White plum blossoms in watercolor beside white blossoms on a black background"
+    />
     <meta name="theme-color" content="#f3efec" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -29,8 +44,18 @@
     <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="stylesheet" href="/fonts.css" />
-    <link rel="preload" as="image" href="/wallpaper-light.webp" media="(prefers-color-scheme: light)" />
-    <link rel="preload" as="image" href="/wallpaper-dark.webp" media="(prefers-color-scheme: dark)" />
+    <link
+      rel="preload"
+      as="image"
+      href="/wallpaper-light.webp"
+      media="(prefers-color-scheme: light)"
+    />
+    <link
+      rel="preload"
+      as="image"
+      href="/wallpaper-dark.webp"
+      media="(prefers-color-scheme: dark)"
+    />
     <title>athaurian</title>
     <script type="application/ld+json">
       {
@@ -50,7 +75,8 @@
       /* Inline theme variables to avoid a color flash before the CSS loads. */
       /* __PALETTE__ */
 
-      html, body {
+      html,
+      body {
         background: var(--color-bg);
         color: var(--color-text-primary);
       }
@@ -81,31 +107,44 @@
       // Apply the saved theme before paint, falling back to the system theme, and
       // keep theme-color in sync. A saved choice wins over later system changes.
       (() => {
-        const mq = window.matchMedia('(prefers-color-scheme: dark)')
+        const mq = window.matchMedia("(prefers-color-scheme: dark)");
         const stored = () => {
           try {
-            const value = localStorage.getItem('theme')
-            return value === 'light' || value === 'dark' ? value : null
+            const value = localStorage.getItem("theme");
+            return value === "light" || value === "dark" ? value : null;
           } catch {
-            return null
+            return null;
           }
-        }
+        };
         const apply = () => {
-          document.documentElement.dataset.theme = stored() ?? (mq.matches ? 'dark' : 'light')
-          const meta = document.querySelector('meta[name="theme-color"]')
-          if (meta) meta.content = getComputedStyle(document.documentElement).getPropertyValue('--color-bg').trim()
-        }
-        apply()
-        mq.addEventListener('change', apply)
-      })()
+          document.documentElement.dataset.theme = stored() ?? (mq.matches ? "dark" : "light");
+          const meta = document.querySelector('meta[name="theme-color"]');
+          if (meta)
+            meta.content = getComputedStyle(document.documentElement)
+              .getPropertyValue("--color-bg")
+              .trim();
+        };
+        apply();
+        mq.addEventListener("change", apply);
+      })();
     </script>
     <script type="module" blocking="render" src="/src/main.ts"></script>
   </head>
   <body>
     <div id="app"></div>
     <noscript>
-      <div style="max-width: 66ch; margin: 2rem auto; padding: 0 1rem; color: var(--color-text-secondary)">
-        <p><strong style="color: var(--color-text-primary)">athaurian</strong>: CS undergrad at Universitas Indonesia, making things for my own use.</p>
+      <div
+        style="
+          max-width: 66ch;
+          margin: 2rem auto;
+          padding: 0 1rem;
+          color: var(--color-text-secondary);
+        "
+      >
+        <p>
+          <strong style="color: var(--color-text-primary)">athaurian</strong>: CS undergrad at
+          Universitas Indonesia, making things for my own use.
+        </p>
         <p>
           This layout needs JavaScript. The projects are
           <a href="https://athaurian.github.io/dotfiles/" style="color: inherit">dotfiles</a>,
@@ -117,9 +156,12 @@
           <a href="https://github.com/athaurian" style="color: inherit">GitHub</a>,
           <a href="https://www.linkedin.com/in/athaurian/" style="color: inherit">LinkedIn</a>,
           <a href="https://twitter.com/athaurian" style="color: inherit">X</a>, or
-          <a href="mailto:athaurian@duck.com" style="color: inherit">email</a>.
-          There is more in the <a href="/about/" style="color: inherit">about page</a>.
-          The <a href="https://github.com/athaurian/athaurian.github.io" style="color: inherit">source</a> is on GitHub.
+          <a href="mailto:athaurian@duck.com" style="color: inherit">email</a>. There is more in the
+          <a href="/about/" style="color: inherit">about page</a>. The
+          <a href="https://github.com/athaurian/athaurian.github.io" style="color: inherit"
+            >source</a
+          >
+          is on GitHub.
         </p>
       </div>
     </noscript>
