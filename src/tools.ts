@@ -40,7 +40,6 @@ const tools: Tool[] = [
     label: "Bash",
     desktop: 5,
     icon: BashMark,
-    stack: "Languages",
     link: "https://www.gnu.org/software/bash/",
   },
   { label: "Lua", icon: LuaMark, stack: "Languages" },
@@ -79,7 +78,6 @@ export const stackGroups: StackGroup[] = [
   })),
   {
     label: "Desktop",
-    // Bash is also listed under Languages, so this is a separate order.
     items: desktopTools,
   },
 ];
