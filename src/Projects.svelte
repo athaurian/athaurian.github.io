@@ -17,6 +17,7 @@ import lemmaDarkShot from "./assets/projects/shots/lemma-dark.webp";
 import lemmaShot from "./assets/projects/shots/lemma-light.webp";
 import GithubMark from "./GithubMark.svelte";
 import PageBar from "./PageBar.svelte";
+import { formatNumber, plural } from "./plural";
 import { techIcons } from "./tech-icons";
 
 interface Project {
@@ -161,8 +162,8 @@ onMount(() => {
   <header class="projects-header">
     <h1>
       Projects
-      <span class="project-count" aria-label={`${visibleProjects.length} projects`}
-        >[{visibleProjects.length}]</span
+      <span class="project-count" aria-label={plural(visibleProjects.length, "project")}
+        >[{formatNumber(visibleProjects.length)}]</span
       >
     </h1>
     <a

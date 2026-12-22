@@ -1,6 +1,7 @@
 <script lang="ts">
 import { galleryPhotos } from "./gallery";
 import PageBar from "./PageBar.svelte";
+import { formatNumber, plural } from "./plural";
 </script>
 
 <main class="gallery-page">
@@ -9,8 +10,8 @@ import PageBar from "./PageBar.svelte";
   <header class="gallery-header">
     <h1>
       Gallery
-      <span class="gallery-count" aria-label={`${galleryPhotos.length} photos`}
-        >[{galleryPhotos.length}]</span
+      <span class="gallery-count" aria-label={plural(galleryPhotos.length, "photo")}
+        >[{formatNumber(galleryPhotos.length)}]</span
       >
     </h1>
     <p class="gallery-intro">
