@@ -525,14 +525,15 @@ p {
 }
 
 /* Two lines at most, so a long title cannot stretch the rail. */
+.now-playing p a {
+  color: var(--color-text-primary);
+}
+
 .now-playing a {
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
-  color: var(--color-text-primary);
-  text-underline-offset: 2px;
-  text-decoration-color: var(--color-divider);
 }
 
 .now-playing-time {
@@ -731,16 +732,34 @@ ol {
   font-size: var(--font-size-body);
 }
 
-:is(.page-note, .prose) a {
+/* One link treatment for content links: a faint underline at rest. Hover and
+   focus darken the text, underline, and icon to --color-link-hover. */
+:is(.page-note, .prose, .gallery-intro) a,
+.projects-github-link,
+.now-playing a {
   color: inherit;
-  text-decoration-color: currentColor;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
   text-decoration-thickness: 1px;
   text-underline-offset: var(--space-1);
+  transition:
+    color var(--duration-hover) var(--ease-out),
+    text-decoration-color var(--duration-hover) var(--ease-out);
 }
 
-/* Use a lighter underline in dark mode because full strength reads too heavy. */
-[data-theme="dark"] :is(.page-note, .prose) a {
-  text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
+@media (hover: hover) {
+  :is(.page-note, .prose, .gallery-intro) a:hover,
+  .projects-github-link:hover,
+  .now-playing a:hover {
+    color: var(--color-link-hover);
+    text-decoration-color: currentColor;
+  }
+}
+
+:is(.page-note, .prose, .gallery-intro) a:focus-visible,
+.projects-github-link:focus-visible,
+.now-playing a:focus-visible {
+  color: var(--color-link-hover);
+  text-decoration-color: currentColor;
 }
 
 /* --- About content --- */
@@ -822,18 +841,22 @@ ol {
 .prose .stack-list svg {
   flex: none;
   color: var(--color-text-secondary);
+  transition: color var(--duration-hover) var(--ease-out);
 }
 
 .prose .stack-list a {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  color: inherit;
-  text-decoration-color: var(--color-divider);
-  text-underline-offset: var(--space-1);
 }
 
-.prose .stack-list a:hover {
+@media (hover: hover) {
+  .prose .stack-list a:hover svg {
+    color: var(--color-link-hover);
+  }
+}
+
+.prose .stack-list a:focus-visible svg {
   color: var(--color-link-hover);
 }
 
@@ -903,21 +926,6 @@ ol {
   font-family: var(--font-ui);
   font-size: var(--font-size-small);
   line-height: 1.4;
-  text-decoration: none;
-  text-underline-offset: var(--space-1);
-  transition: color var(--duration-hover) var(--ease-out);
-}
-
-@media (hover: hover) {
-  .projects-github-link:hover {
-    color: var(--color-link-hover);
-    text-decoration: underline;
-  }
-}
-
-.projects-github-link:focus-visible {
-  color: var(--color-link-hover);
-  text-decoration: underline;
 }
 
 .projects-rule,
@@ -969,9 +977,17 @@ ol {
   .project-title:hover {
     color: var(--color-link-hover);
   }
+
+  .project-title:hover .project-icon {
+    color: var(--color-link-hover);
+  }
 }
 
 .project-title:focus-visible {
+  color: var(--color-link-hover);
+}
+
+.project-title:focus-visible .project-icon {
   color: var(--color-link-hover);
 }
 
@@ -979,6 +995,7 @@ ol {
   display: inline-flex;
   flex: none;
   color: var(--color-text-secondary);
+  transition: color var(--duration-hover) var(--ease-out);
 }
 
 .project-icon svg {
@@ -1292,19 +1309,6 @@ ol {
   color: var(--color-text-secondary);
   font-family: var(--font-ui);
   font-size: var(--font-size-small);
-}
-
-.gallery-intro a {
-  color: inherit;
-  text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
-  text-decoration-thickness: 1px;
-  text-underline-offset: var(--space-1);
-}
-
-@media (hover: hover) {
-  .gallery-intro a:hover {
-    color: var(--color-link-hover);
-  }
 }
 
 .gallery-collage {
