@@ -6,22 +6,6 @@ import { formatNumber, plural } from "../../lib/plural";
 
 let { commits }: { commits: CommitEntry[] } = $props();
 
-// The data is already limited to the most recent commits. Grouping keeps the
-// first-seen order, so the most recently pushed repository comes first.
-const groups = $derived.by(() => {
-  const byRepo = new Map<string, CommitEntry[]>();
-  for (const commit of commits) {
-    const list = byRepo.get(commit.repo) ?? [];
-    list.push(commit);
-    byRepo.set(commit.repo, list);
-  }
-  return [...byRepo].map(([repo, list]) => ({ repo, commits: list }));
-});
-
-function groupId(repo: string): string {
-  return `commits-${repo.replaceAll("/", "-")}`;
-}
-
 // The rail runs from the first marker to the last, so its insets follow the
 // item heights as they change between breakpoints.
 function rail(node: HTMLElement) {
@@ -86,36 +70,33 @@ function exact(date: string): string {
 }
 </script>
 
-{#if groups.length}
-  <div class="commit-groups">
-    {#each groups as group (group.repo)}
-      <section class="commit-group" aria-labelledby={groupId(group.repo)}>
-        <h3 class="commit-repo" id={groupId(group.repo)}>{repoTitle(group.repo)}</h3>
-        <ol class="commit-list" use:rail>
-          {#each group.commits as commit (commit.sha)}
-            <li class="commit-item">
-              <a class="commit-message" href={commit.url} title={commit.message}>{commit.message}</a>
-              <span class="commit-stats">
-                {#if commit.additions}
-                  <span class="commit-add">+{formatNumber(commit.additions)}</span>
-                {/if}
-                {#if commit.deletions}
-                  <span class="commit-del">−{formatNumber(commit.deletions)}</span>
-                {/if}
-                <span class="commit-files">
-                  <FileIcon size={12} aria-hidden="true" />
-                  <span aria-hidden="true">{formatNumber(commit.files)}</span>
-                  <span class="sr-only">{plural(commit.files, "file")}</span>
-                </span>
-                <span class="commit-time">
-                  <Clock size={12} aria-hidden="true" />
-                  <time datetime={commit.date} title={exact(commit.date)}>{ago(commit.date)}</time>
-                </span>
-              </span>
-            </li>
-          {/each}
-        </ol>
-      </section>
-    {/each}
-  </div>
+{#if commits.length}
+  <section class="recent-commits" aria-labelledby="recent-commits-title">
+    <h3 class="commit-heading" id="recent-commits-title">Recent commits</h3>
+    <ol class="commit-list" use:rail>
+      {#each commits as commit (commit.sha)}
+        <li class="commit-item">
+          <a class="commit-message" href={commit.url} title={commit.message}>{commit.message}</a>
+          <span class="commit-stats">
+            <span class="commit-repo" title={commit.repo}>{repoTitle(commit.repo)}</span>
+            {#if commit.additions}
+              <span class="commit-add">+{formatNumber(commit.additions)}</span>
+            {/if}
+            {#if commit.deletions}
+              <span class="commit-del">−{formatNumber(commit.deletions)}</span>
+            {/if}
+            <span class="commit-files">
+              <FileIcon size={12} aria-hidden="true" />
+              <span aria-hidden="true">{formatNumber(commit.files)}</span>
+              <span class="sr-only">{plural(commit.files, "file")}</span>
+            </span>
+            <span class="commit-time">
+              <Clock size={12} aria-hidden="true" />
+              <time datetime={commit.date} title={exact(commit.date)}>{ago(commit.date)}</time>
+            </span>
+          </span>
+        </li>
+      {/each}
+    </ol>
+  </section>
 {/if}
